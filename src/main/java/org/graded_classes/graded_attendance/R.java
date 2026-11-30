@@ -62,7 +62,8 @@ public enum R {
     omr_checker("fxml/omr-checker.fxml"),
     exam_preview("fxml/exam-preview.fxml"),
     omr_preview("fxml/omr-preview.fxml"),
-    syllabus_anyliser("fxml/syllabus_analysis.fxml");
+    syllabus_anyliser("fxml/syllabus_analysis.fxml"),
+    student_performance_analysis("fxml/student-performance-analysis.fxml");
     private final String path;
 
     R(String path) {

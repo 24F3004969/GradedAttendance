@@ -1,0 +1,239 @@
+.dashboard-root {
+    -fx-background-color: -color-bg-default;
+    -fx-padding: 20;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.dashboard-header {
+    -fx-padding: 4 2 4 2;
+}
+
+.dashboard-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.dashboard-subtitle,
+.student-details,
+.metric-description,
+.small-muted-label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.dashboard-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+}
+
+.dashboard-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.student-card,
+.metric-card,
+.chart-card,
+.table-card,
+.analysis-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(15, 23, 42, 0.06),
+            12,
+            0.10,
+            0,
+            3
+    );
+}
+
+.student-avatar {
+    -fx-min-width: 58;
+    -fx-min-height: 58;
+    -fx-pref-width: 58;
+    -fx-pref-height: 58;
+    -fx-max-width: 58;
+    -fx-max-height: 58;
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 50%;
+}
+
+.student-initial {
+    -fx-font-size: 18px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.student-name {
+    -fx-font-size: 18px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-fg-default;
+}
+
+.overall-percentage {
+    -fx-font-size: 27px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.metric-card {
+    -fx-min-width: 160;
+}
+
+.metric-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.metric-value {
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.chart {
+    -fx-padding: 8;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: -color-border-muted;
+    -fx-stroke-dash-array: 3 4;
+}
+
+.chart-bar {
+    -fx-bar-fill: -color-accent-emphasis;
+    -fx-background-radius: 5 5 0 0;
+}
+
+.strong-bar {
+    -fx-bar-fill: #16a34a;
+}
+
+.average-bar {
+    -fx-bar-fill: #f59e0b;
+}
+
+.weak-bar {
+    -fx-bar-fill: #dc2626;
+}
+
+.correct-pie {
+    -fx-pie-color: #16a34a;
+}
+
+.wrong-pie {
+    -fx-pie-color: #dc2626;
+}
+
+.unattempted-pie {
+    -fx-pie-color: #94a3b8;
+}
+
+.default-color0.chart-series-line {
+    -fx-stroke: -color-accent-emphasis;
+    -fx-stroke-width: 3px;
+}
+
+.default-color0.chart-line-symbol {
+    -fx-background-color:
+            -color-accent-emphasis,
+            -color-bg-subtle;
+    -fx-background-insets: 0, 3;
+    -fx-background-radius: 8px;
+    -fx-padding: 7px;
+}
+
+.percentage-strong,
+.remark-strong {
+    -fx-text-fill: #15803d;
+    -fx-font-weight: 800;
+}
+
+.percentage-average,
+.remark-average {
+    -fx-text-fill: #b45309;
+    -fx-font-weight: 800;
+}
+
+.percentage-weak,
+.remark-weak {
+    -fx-text-fill: #b91c1c;
+    -fx-font-weight: 800;
+}
+
+.strong-topic-row {
+    -fx-border-color: transparent transparent transparent #16a34a;
+    -fx-border-width: 0 0 0 3;
+}
+
+.average-topic-row {
+    -fx-border-color: transparent transparent transparent #f59e0b;
+    -fx-border-width: 0 0 0 3;
+}
+
+.weak-topic-row {
+    -fx-border-color: transparent transparent transparent #dc2626;
+    -fx-border-width: 0 0 0 3;
+}
+
+.strength-heading {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #15803d;
+}
+
+.weakness-heading {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #b91c1c;
+}
+
+.recommendation-heading {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.analysis-text {
+    -fx-text-fill: -color-fg-default;
+    -fx-line-spacing: 3px;
+}
+
+.status-excellent {
+    -fx-border-color: #16a34a;
+    -fx-background-color: rgba(22, 163, 74, 0.08);
+}
+
+.status-good {
+    -fx-border-color: #2563eb;
+    -fx-background-color: rgba(37, 99, 235, 0.08);
+}
+
+.status-average {
+    -fx-border-color: #f59e0b;
+    -fx-background-color: rgba(245, 158, 11, 0.08);
+}
+
+.status-weak {
+    -fx-border-color: #dc2626;
+    -fx-background-color: rgba(220, 38, 38, 0.08);
+}

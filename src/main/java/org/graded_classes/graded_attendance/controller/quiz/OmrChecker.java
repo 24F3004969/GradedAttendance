@@ -449,6 +449,6 @@ public class OmrChecker implements Initializable {
     }
 
     public void saveToDB() {
-        conductExam.importOmr(exam, path);
+        conductExam.importOmr(exam, new File(path.getAbsolutePath() + "/result.json"));
     }
 }

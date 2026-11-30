@@ -552,7 +552,23 @@ public class ConductExam implements Initializable {
                     /*
                      * Generate the existing answer-review PDF.
                      */
-                    reviewGenerator.generate(examInfo, student.ed_no(), student.name(), questions, answers);
+                    Platform.runLater(() -> {
+                        try {
+                            ExamAnswerReviewGenerator.AnswerReviewPdfResult result =
+                                    reviewGenerator.generate(
+                                            examInfo,
+                                            student.ed_no(),
+                                            student.name(),
+                                            questions,
+                                            answers
+                                    );
+
+                            File generatedPdf = result.pdfFile();
+
+                        } catch (Exception exception) {
+                            exception.printStackTrace();
+                        }
+                    });
                     /*
                      * Add overall result to ScoreCard batch.
                      */
@@ -1029,26 +1045,33 @@ public class ConductExam implements Initializable {
         File studentDatabase = new File(directory, studentEd + ".db");
         String createTableSql = """
                 CREATE TABLE IF NOT EXISTS answers (
-                    exam_id INTEGER NOT NULL,
-                    question_id INTEGER NOT NULL,
-                    selected_option_id INTEGER,
-                    time_slot TEXT,
-                    start_time TEXT,
-                    end_time TEXT,
-                    created_at TEXT,
-                    PRIMARY KEY (exam_id, question_id)
+                           id                 INTEGER  PRIMARY KEY AUTOINCREMENT,
+                           exam_id            INTEGER  NOT NULL,
+                           question_id        INTEGER  NOT NULL,
+                           selected_option_id INTEGER  NOT NULL,
+                           time_slot          TEXT     NOT NULL,
+                           start_time         DATETIME NOT NULL,
+                           end_time           DATETIME NOT NULL,
+                           created_at         DATETIME NOT NULL
+                                                       DEFAULT CURRENT_TIMESTAMP,
+                           created_date       TEXT     NOT NULL
+                                                       DEFAULT (DATE('now', 'localtime') ),
+                           CONSTRAINT uq_answers_exam_question_date UNIQUE (
+                               exam_id,
+                               question_id,
+                               created_date
+                           )
                 )
                 """;
         String insertSql = """
-                INSERT INTO answers
-                (exam_id, question_id, selected_option_id, time_slot, start_time, end_time, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(exam_id, question_id) DO UPDATE SET
-                  selected_option_id=excluded.selected_option_id,
-                  time_slot=excluded.time_slot,
-                  start_time=excluded.start_time,
-                  end_time=excluded.end_time,
-                  created_at=excluded.created_at
+                INSERT INTO answers (exam_id, question_id, selected_option_id, time_slot,
+                                         start_time, end_time, created_date)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (exam_id, question_id, created_date) DO UPDATE SET
+                        selected_option_id = excluded.selected_option_id,
+                        time_slot          = excluded.time_slot,
+                        start_time         = excluded.start_time,
+                        end_time           = excluded.end_time;
                 """;
         try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + studentDatabase.getAbsolutePath())) {
             connection.setAutoCommit(false);
@@ -1060,8 +1083,12 @@ public class ConductExam implements Initializable {
                     int selectedOption = convertToNumeric(selectedOptions.get(index++));
                     statement.setInt(1, parseExamId(exam));
                     statement.setInt(2, Integer.parseInt(question.question_id()));
-                    if (selectedOption == 0) { statement.setNull(3, java.sql.Types.INTEGER); }
-                    else { statement.setInt(3, selectedOption); }
+                    if (selectedOption == 0) {
+                        statement.setInt(3, -1);
+                    }
+                    else {
+                        statement.setInt(3, selectedOption);
+                    }
                     statement.setString(4, "");
                     statement.setString(5, "");
                     statement.setString(6, LocalTime.now().toString());

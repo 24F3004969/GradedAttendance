@@ -9,7 +9,12 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.graded_classes.graded_attendance.Main;
-import org.graded_classes.graded_attendance.components.LatexImageRenderer;
+import javafx.application.Platform;
+import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.image.WritableImage;
+import javafx.scene.transform.Scale;
+import org.graded_classes.graded_attendance.components.LatexView;
 import org.graded_classes.graded_attendance.data.ExamData;
 import org.graded_classes.graded_attendance.data.QuestionData;
 
@@ -22,42 +27,61 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
+import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Generates a compact, high-quality answer-review PDF for one student.
+ *
+ * The class intentionally keeps layout, pagination, LaTeX conversion and PDF
+ * writing in small focused helpers. Question and option content is rendered by
+ * LatexView snapshots at 6x, while metadata uses an embedded Noto Sans font.
+ */
 public final class ExamAnswerReviewGenerator {
 
-    private static final PDRectangle REVIEW_PAGE_SIZE = PDRectangle.A4;
-    private static final float REVIEW_MARGIN = 45f;
-    private static final float REVIEW_TOP_MARGIN = 48f;
-    private static final float REVIEW_BOTTOM_MARGIN = 45f;
-    private static final float REVIEW_CONTENT_WIDTH =
-            REVIEW_PAGE_SIZE.getWidth() - REVIEW_MARGIN * 2f;
-    private static final float REVIEW_NORMAL_FONT_SIZE = 10f;
-    private static final float REVIEW_SMALL_FONT_SIZE = 8f;
-    private static final float REVIEW_HEADING_FONT_SIZE = 16f;
-    private static final float REVIEW_LINE_HEIGHT = 14f;
-    private static final float REVIEW_OPTION_LINE_HEIGHT = 13f;
+    private static final PDRectangle PAGE_SIZE = PDRectangle.A4;
+    private static final float MARGIN = 42f;
+    private static final float TOP_MARGIN = 44f;
+    private static final float BOTTOM_MARGIN = 42f;
+    private static final float CONTENT_WIDTH = PAGE_SIZE.getWidth() - (2f * MARGIN);
+
+    private static final float BODY_SIZE = 10f;
+    private static final float SMALL_SIZE = 8f;
+    private static final float QUESTION_SIZE = 11.5f;
+    private static final float OPTION_SIZE = 10f;
+    private static final float LINE_HEIGHT = 14f;
     private static final int MARKS_PER_QUESTION = 4;
 
-    private static final Pattern MATHEMATICAL_COMMAND_PATTERN = Pattern.compile(
-            "\\\\(?:frac|dfrac|tfrac|sqrt|sin|cos|tan|cot|sec|csc|cosec|log|ln|sum|prod|int|lim|begin|end|left|right|operatorname|mathrm|alpha|beta|gamma|theta|pi|leq|geq|neq|infty|times|div|circ)\\b"
+    private static final Color NAVY = new Color(18, 52, 91);
+    private static final Color MUTED = new Color(75, 85, 99);
+    private static final Color BORDER = new Color(214, 222, 232);
+    private static final Color GREEN = new Color(22, 101, 52);
+    private static final Color RED = new Color(153, 27, 27);
+    private static final Color AMBER = new Color(146, 64, 14);
+
+    private static final String NORMAL_FONT_RESOURCE =
+            "/org/graded_classes/graded_attendance/fonts/NotoSans-Regular.ttf";
+    private static final String BOLD_FONT_RESOURCE =
+            "/org/graded_classes/graded_attendance/fonts/NotoSans-Bold.ttf";
+
+    private static final Pattern HTML_TAG = Pattern.compile("<[^>]+>");
+    private static final Pattern INLINE_MATH = Pattern.compile("(?<!\\\\)\\$(.+?)(?<!\\\\)\\$");
+    private static final Pattern LATEX_COMMAND = Pattern.compile(
+            "\\\\(?:frac|dfrac|tfrac|sqrt|sin|cos|tan|cot|sec|csc|log|ln|sum|prod|int|lim|left|right|begin|end|mathrm|operatorname|vec|overline|underline|angle)\\b"
     );
-    private static final Pattern SCRIPT_PATTERN = Pattern.compile(
-            "[A-Za-z0-9)}]\\s*[\\^_]\\s*(?:\\{[^{}]+}|[^\\s,.!?]+)"
-    );
-    private static final Pattern RATIO_PATTERN = Pattern.compile("\\b\\d+\\s*:\\s*\\d+\\b");
-    private static final Pattern EXPRESSION_PATTERN = Pattern.compile(
-            "[A-Za-z0-9)}]\\s*[=+*/]\\s*[A-Za-z0-9({\\\\]"
-    );
-    private static final Pattern MATHEMATICAL_WORD_PATTERN = Pattern.compile(
+    private static final Pattern MATH_WORD = Pattern.compile(
             "(?i)\\b(cosec|csc|sec|cot|tan|sin|cos|log|ln)\\b"
     );
+
+    private static final double RENDER_SCALE = 6.0;
+    private final Map<RenderKey, BufferedImage> latexImageCache = new HashMap<>();
 
     public AnswerReviewPdfResult generate(
             ExamData examInfo,
@@ -66,852 +90,364 @@ public final class ExamAnswerReviewGenerator {
             TreeMap<String, QuestionData> questionMap,
             Map<Integer, Integer> submittedAnswers
     ) {
+        if (!Platform.isFxApplicationThread()) {
+            throw new IllegalStateException("ExamAnswerReviewGenerator.generate(...) must run on the JavaFX Application Thread, exactly like ExamPdfGenerator.");
+        }
+
         Objects.requireNonNull(examInfo, "Exam information cannot be null.");
         Objects.requireNonNull(questionMap, "Question map cannot be null.");
         Objects.requireNonNull(submittedAnswers, "Submitted answers cannot be null.");
 
-        if (studentEd == null || studentEd.isBlank()) {
-            throw new IllegalArgumentException("Student enrollment number cannot be blank.");
-        }
+        String enrollment = requireText(studentEd, "Student enrollment number cannot be blank.");
+        String name = isBlank(studentName) ? enrollment : studentName.trim();
+        Score score = calculateScore(questionMap, submittedAnswers);
 
-        String normalizedStudentEd = studentEd.trim();
-        String safeName = studentName == null || studentName.isBlank()
-                ? normalizedStudentEd
-                : studentName.trim();
-
-        int attempted = 0;
-        int correct = 0;
-
-        for (QuestionData question : questionMap.values()) {
-            int questionId = parseQuestionId(question);
-            Integer selected = submittedAnswers.get(questionId);
-
-            if (isValidOption(selected)) {
-                attempted++;
-                if (question.option_data() != null
-                        && selected == question.option_data().option_index()) {
-                    correct++;
-                }
-            }
-        }
-
-        int wrong = attempted - correct;
-        int unanswered = Math.max(0, questionMap.size() - attempted);
-        int obtainedMarks = correct * MARKS_PER_QUESTION;
-        int totalMarks = questionMap.size() * MARKS_PER_QUESTION;
-
-        Path directory = Path.of(
+        Path outputDirectory = Path.of(
                 Main.getRootPath(),
                 "ExamAnswerReviews",
                 "Exam_" + examInfo.id()
         );
 
         try {
-            Files.createDirectories(directory);
-        } catch (IOException exception) {
-            throw new RuntimeException(
-                    "Could not create the answer-review directory: " + directory,
-                    exception
-            );
+            Files.createDirectories(outputDirectory);
+        } catch (IOException e) {
+            throw new RuntimeException("Could not create answer-review directory: " + outputDirectory, e);
         }
 
-        File output = directory.resolve(
-                sanitizePdfFileName(
-                        normalizedStudentEd + "_" + safeName + "_Answer_Review.pdf"
-                )
+        File outputFile = outputDirectory.resolve(
+                sanitizeFileName(enrollment + "_" + name + "_Answer_Review.pdf")
         ).toFile();
 
         try (PDDocument document = new PDDocument();
-             InputStream normalStream = getClass().getResourceAsStream(
-                     "/org/graded_classes/graded_attendance/fonts/NotoSans-Regular.ttf"
-             );
-             InputStream boldStream = getClass().getResourceAsStream(
-                     "/org/graded_classes/graded_attendance/fonts/NotoSans-Bold.ttf"
-             )) {
-
-            if (normalStream == null || boldStream == null) {
-                throw new IllegalStateException(
-                        "NotoSans PDF fonts were not found in the application resources."
-                );
-            }
+             InputStream normalStream = resource(NORMAL_FONT_RESOURCE);
+             InputStream boldStream = resource(BOLD_FONT_RESOURCE)) {
 
             PDFont normalFont = PDType0Font.load(document, normalStream, true);
             PDFont boldFont = PDType0Font.load(document, boldStream, true);
 
-            try (PdfReviewContext context =
-                         new PdfReviewContext(document, normalFont, boldFont)) {
+            try (PdfCanvas pdf = new PdfCanvas(document, normalFont, boldFont)) {
+                writeHeader(pdf, examInfo, enrollment, name, score);
 
-                writeReviewHeader(
-                        context,
-                        examInfo,
-                        normalizedStudentEd,
-                        safeName,
-                        obtainedMarks,
-                        totalMarks,
-                        attempted,
-                        correct,
-                        wrong,
-                        unanswered
-                );
-
-                int number = 1;
+                int displayedNumber = 1;
                 for (QuestionData question : questionMap.values()) {
-                    writeQuestionReview(
-                            context,
-                            document,
-                            number++,
-                            question,
-                            submittedAnswers
-                    );
+                    writeQuestion(pdf, displayedNumber++, question, submittedAnswers);
                 }
 
-                writePdfFooterNote(context);
+                writeFooter(pdf);
             }
 
-            document.save(output);
-
-        } catch (Exception exception) {
-            throw new RuntimeException(
-                    "Could not generate answer-review PDF for " + safeName,
-                    exception
-            );
+            document.save(outputFile);
+        } catch (Exception e) {
+            throw new RuntimeException("Could not generate answer-review PDF for " + name, e);
         }
 
         return new AnswerReviewPdfResult(
-                normalizedStudentEd,
-                safeName,
-                obtainedMarks,
-                totalMarks,
+                enrollment,
+                name,
+                score.obtainedMarks(),
+                score.totalMarks(),
+                score.attempted(),
+                score.correct(),
+                score.wrong(),
+                score.unanswered(),
+                outputFile
+        );
+    }
+
+    private Score calculateScore(
+            TreeMap<String, QuestionData> questionMap,
+            Map<Integer, Integer> submittedAnswers
+    ) {
+        int attempted = 0;
+        int correct = 0;
+
+        for (QuestionData question : questionMap.values()) {
+            int questionId = questionId(question);
+            Integer selected = submittedAnswers.get(questionId);
+            if (!isValidOption(selected)) {
+                continue;
+            }
+
+            attempted++;
+            if (selected == correctOption(question)) {
+                correct++;
+            }
+        }
+
+        int wrong = attempted - correct;
+        int unanswered = Math.max(0, questionMap.size() - attempted);
+        return new Score(
                 attempted,
                 correct,
                 wrong,
                 unanswered,
-                output
+                correct * MARKS_PER_QUESTION,
+                questionMap.size() * MARKS_PER_QUESTION
         );
     }
 
-    private void writeReviewHeader(
-            PdfReviewContext context,
+    private void writeHeader(
+            PdfCanvas pdf,
             ExamData exam,
-            String studentEd,
+            String enrollment,
             String studentName,
-            int obtained,
-            int total,
-            int attempted,
-            int correct,
-            int wrong,
-            int unanswered
+            Score score
     ) throws IOException {
-        context.ensureSpace(190f);
+        pdf.ensureSpace(176f);
+        pdf.text("EXAM ANSWER REVIEW", MARGIN, 16f, pdf.bold(), NAVY);
+        pdf.down(25f);
 
-        writePdfText(
-                context,
-                "EXAM ANSWER REVIEW",
-                REVIEW_MARGIN,
-                context.y(),
-                REVIEW_HEADING_FONT_SIZE,
-                context.boldFont(),
-                new Color(18, 52, 91)
-        );
-        context.moveDown(25f);
-
-        writePdfText(
-                context,
-                "Student: " + nullSafePdfText(studentName),
-                REVIEW_MARGIN,
-                context.y(),
-                11f,
-                context.boldFont(),
-                Color.BLACK
-        );
-        context.moveDown(17f);
-
-        writePdfText(
-                context,
-                "Enrollment No.: " + nullSafePdfText(studentEd),
-                REVIEW_MARGIN,
-                context.y(),
-                10f,
-                context.normalFont(),
-                Color.DARK_GRAY
-        );
-        context.moveDown(15f);
-
-        writePdfText(
-                context,
-                "Exam ID: " + nullSafePdfText(exam.id()),
-                REVIEW_MARGIN,
-                context.y(),
-                10f,
-                context.normalFont(),
-                Color.DARK_GRAY
-        );
-        context.moveDown(15f);
-
-        writePdfText(
-                context,
-                "Subject: " + nullSafePdfText(exam.subject()),
-                REVIEW_MARGIN,
-                context.y(),
-                10f,
-                context.normalFont(),
-                Color.DARK_GRAY
-        );
-        context.moveDown(15f);
-
-        writeWrappedPdfText(
-                context,
-                "Topics: " + nullSafePdfText(exam.topicNamesForDisplay()),
-                REVIEW_MARGIN,
-                REVIEW_CONTENT_WIDTH,
-                10f,
-                REVIEW_LINE_HEIGHT,
-                context.normalFont(),
-                Color.DARK_GRAY
+        pdf.text("Student: " + safe(studentName), MARGIN, 11f, pdf.bold(), Color.BLACK);
+        pdf.down(17f);
+        pdf.text("Enrollment No.: " + safe(enrollment), MARGIN, BODY_SIZE, pdf.normal(), MUTED);
+        pdf.down(15f);
+        pdf.text("Exam ID: " + safe(exam.id()), MARGIN, BODY_SIZE, pdf.normal(), MUTED);
+        pdf.down(15f);
+        pdf.text("Subject: " + safe(exam.subject()), MARGIN, BODY_SIZE, pdf.normal(), MUTED);
+        pdf.down(15f);
+        pdf.wrappedText(
+                "Topics: " + safe(exam.topicNamesForDisplay()),
+                MARGIN,
+                CONTENT_WIDTH,
+                BODY_SIZE,
+                LINE_HEIGHT,
+                pdf.normal(),
+                MUTED
         );
 
-        context.moveDown(4f);
-        drawPdfLine(
-                context,
-                REVIEW_MARGIN,
-                context.y(),
-                REVIEW_PAGE_SIZE.getWidth() - REVIEW_MARGIN,
-                context.y(),
-                new Color(200, 210, 220),
-                0.8f
-        );
-        context.moveDown(18f);
+        pdf.down(4f);
+        pdf.line(MARGIN, pdf.y(), PAGE_SIZE.getWidth() - MARGIN, pdf.y(), BORDER, 0.8f);
+        pdf.down(18f);
 
-        double percentage = total == 0 ? 0.0 : obtained * 100.0 / total;
-        writePdfText(
-                context,
+        double percentage = score.totalMarks() == 0
+                ? 0.0
+                : score.obtainedMarks() * 100.0 / score.totalMarks();
+
+        pdf.text(
                 String.format(
                         Locale.ROOT,
                         "Marks: %d/%d     Percentage: %.2f%%",
-                        obtained,
-                        total,
+                        score.obtainedMarks(),
+                        score.totalMarks(),
                         percentage
                 ),
-                REVIEW_MARGIN,
-                context.y(),
+                MARGIN,
                 12f,
-                context.boldFont(),
-                new Color(18, 52, 91)
+                pdf.bold(),
+                NAVY
         );
-        context.moveDown(20f);
-
-        writePdfText(
-                context,
-                "Attempted: " + attempted
-                        + "     Correct: " + correct
-                        + "     Wrong: " + wrong
-                        + "     Unanswered: " + unanswered,
-                REVIEW_MARGIN,
-                context.y(),
-                10f,
-                context.boldFont(),
-                Color.DARK_GRAY
+        pdf.down(20f);
+        pdf.text(
+                "Attempted: " + score.attempted()
+                        + "     Correct: " + score.correct()
+                        + "     Wrong: " + score.wrong()
+                        + "     Unanswered: " + score.unanswered(),
+                MARGIN,
+                BODY_SIZE,
+                pdf.bold(),
+                MUTED
         );
-        context.moveDown(25f);
+        pdf.down(24f);
     }
 
-    private void writeQuestionReview(
-            PdfReviewContext context,
-            PDDocument document,
-            int number,
+    private void writeQuestion(
+            PdfCanvas pdf,
+            int displayedNumber,
             QuestionData question,
             Map<Integer, Integer> answers
     ) throws IOException {
-        int questionId = parseQuestionId(question);
-        Integer selected = answers.get(questionId);
-        int correctIndex = question.option_data() == null
-                ? 0
-                : question.option_data().option_index();
-
+        int id = questionId(question);
+        Integer selected = answers.get(id);
+        int correctOption = correctOption(question);
         boolean attempted = isValidOption(selected);
-        boolean correct = attempted && selected == correctIndex;
+        boolean correct = attempted && selected == correctOption;
 
-        Color statusColor = !attempted
-                ? new Color(217, 119, 6)
-                : correct
-                ? new Color(22, 163, 74)
-                : new Color(220, 38, 38);
+        Color statusColor = !attempted ? AMBER : correct ? GREEN : RED;
+        String statusText = !attempted ? "NOT ANSWERED" : correct ? "CORRECT" : "INCORRECT";
 
-        String statusText = !attempted
-                ? "NOT ANSWERED"
-                : correct
-                ? "CORRECT"
-                : "INCORRECT";
+        pdf.ensureSpace(130f);
+        pdf.line(MARGIN, pdf.y(), PAGE_SIZE.getWidth() - MARGIN, pdf.y(), statusColor, 2f);
+        pdf.down(17f);
+        pdf.text("Question " + displayedNumber + "  [ID: " + id + "]", MARGIN, 12f, pdf.bold(), NAVY);
+        pdf.rightText(statusText, PAGE_SIZE.getWidth() - MARGIN, 9f, pdf.bold(), statusColor);
+        pdf.down(22f);
 
-        context.ensureSpace(165f);
+        pdf.latexBlock(toDisplayLatex(question.question_txt()), MARGIN, CONTENT_WIDTH, QUESTION_SIZE, Color.BLACK);
+        pdf.down(11f);
 
-        drawPdfLine(
-                context,
-                REVIEW_MARGIN,
-                context.y(),
-                REVIEW_PAGE_SIZE.getWidth() - REVIEW_MARGIN,
-                context.y(),
-                statusColor,
-                2f
-        );
-        context.moveDown(17f);
+        writeQuestionImage(pdf, question.question_img_path());
 
-        writePdfText(
-                context,
-                "Question " + number + "  [ID: " + questionId + "]",
-                REVIEW_MARGIN,
-                context.y(),
-                12f,
-                context.boldFont(),
-                new Color(18, 52, 91)
-        );
+        Map<Integer, String> options = options(question);
+        List<Map.Entry<Integer, String>> orderedOptions = new ArrayList<>(options.entrySet());
+        orderedOptions.sort(Comparator.comparingInt(Map.Entry::getKey));
 
-        writeRightAlignedPdfText(
-                context,
-                statusText,
-                REVIEW_PAGE_SIZE.getWidth() - REVIEW_MARGIN,
-                context.y(),
-                9f,
-                context.boldFont(),
-                statusColor
-        );
-        context.moveDown(22f);
-
-        PreparedQuestion preparedQuestion = classifyQuestionContent(question.question_txt());
-
-        if (preparedQuestion.plainText()) {
-            writePlainQuestionText(context, preparedQuestion.content());
-        } else {
-            float questionHeight = drawLatexOnPdf(
-                    context,
-                    preparedQuestion.content(),
-                    REVIEW_MARGIN,
-                    context.y(),
-                    REVIEW_CONTENT_WIDTH,
-                    11.5f,
-                    Color.BLACK
-            );
-            context.moveDown(Math.max(questionHeight, REVIEW_LINE_HEIGHT) + 12f);
-        }
-
-        writeQuestionImageIfPresent(
-                context,
-                document,
-                question.question_img_path()
-        );
-
-        Map<Integer, String> options = question.option_data() == null
-                || question.option_data().options() == null
-                ? Collections.emptyMap()
-                : question.option_data().options();
-
-        for (Map.Entry<Integer, String> option : options.entrySet()) {
-            int optionIndex = option.getKey();
-            writeReviewOption(
-                    context,
-                    optionIndex,
+        for (Map.Entry<Integer, String> option : orderedOptions) {
+            writeOption(
+                    pdf,
+                    option.getKey(),
                     option.getValue(),
-                    Objects.equals(selected, optionIndex),
-                    optionIndex == correctIndex
+                    Objects.equals(selected, option.getKey()),
+                    option.getKey() == correctOption
             );
         }
 
-        context.moveDown(6f);
-
-        String explanation = "Student answer: "
-                + (attempted ? optionIndexToLetter(selected) : "Not answered")
+        pdf.down(5f);
+        Color answerColor = !attempted ? AMBER : correct ? GREEN : RED;
+        String answerLine = "Student answer: "
+                + (attempted ? optionLetter(selected) : "Not answered")
                 + "    |    Correct answer: "
-                + optionIndexToLetter(correctIndex);
-
-        Color explanationColor = !attempted
-                ? new Color(146, 64, 14)
-                : correct
-                ? new Color(22, 101, 52)
-                : new Color(153, 27, 27);
-
-        writeWrappedPdfText(
-                context,
-                explanation,
-                REVIEW_MARGIN,
-                REVIEW_CONTENT_WIDTH,
-                10f,
-                REVIEW_LINE_HEIGHT,
-                context.boldFont(),
-                explanationColor
-        );
-        context.moveDown(22f);
+                + optionLetter(correctOption);
+        pdf.wrappedText(answerLine, MARGIN, CONTENT_WIDTH, BODY_SIZE, LINE_HEIGHT, pdf.bold(), answerColor);
+        pdf.down(20f);
     }
 
-    private void writeReviewOption(
-            PdfReviewContext context,
+    private void writeOption(
+            PdfCanvas pdf,
             int index,
             String value,
             boolean selected,
             boolean correct
     ) throws IOException {
-        Color color = Color.DARK_GRAY;
+        Color color = MUTED;
         String status = "";
 
         if (correct && selected) {
-            color = new Color(22, 101, 52);
-            status = "[CORRECT - SELECTED]";
+            color = GREEN;
+            status = "CORRECT - SELECTED";
         } else if (correct) {
-            color = new Color(22, 101, 52);
-            status = "[CORRECT ANSWER]";
+            color = GREEN;
+            status = "CORRECT ANSWER";
         } else if (selected) {
-            color = new Color(153, 27, 27);
-            status = "[SELECTED - WRONG]";
+            color = RED;
+            status = "SELECTED - WRONG";
         }
 
-        context.ensureSpace(42f);
+        pdf.ensureSpace(35f);
+        float rowTop = pdf.y();
+        float labelX = MARGIN + 12f;
+        float contentX = MARGIN + 42f;
+        float contentWidth = PAGE_SIZE.getWidth() - MARGIN - contentX;
 
-        float top = context.y();
-        float labelX = REVIEW_MARGIN + 14f;
-        float statusX = labelX + 24f;
-        float formulaX = REVIEW_MARGIN + 178f;
-        float baseline = top - 10f;
-
-        writePdfText(
-                context,
-                optionIndexToLetter(index) + ".",
-                labelX,
-                baseline,
-                10f,
-                correct || selected ? context.boldFont() : context.normalFont(),
-                color
-        );
+        pdf.text(optionLetter(index) + ".", labelX, BODY_SIZE,
+                correct || selected ? pdf.bold() : pdf.normal(), color);
 
         if (!status.isBlank()) {
-            writePdfText(
-                    context,
-                    status,
-                    statusX,
-                    baseline,
-                    8.5f,
-                    context.boldFont(),
-                    color
-            );
+            pdf.text("[" + status + "]", contentX, 8.3f, pdf.bold(), color);
+            pdf.down(13f);
         }
 
-        float available = REVIEW_PAGE_SIZE.getWidth() - REVIEW_MARGIN - formulaX;
-        float contentHeight;
-
-        if (isPlainOptionText(value)) {
-            List<String> lines = wrapPdfText(
-                    value == null ? "" : value.trim(),
-                    correct || selected ? context.boldFont() : context.normalFont(),
-                    REVIEW_NORMAL_FONT_SIZE,
-                    available
-            );
-
-            float lineY = baseline;
-            for (String line : lines) {
-                writePdfText(
-                        context,
-                        line,
-                        formulaX,
-                        lineY,
-                        REVIEW_NORMAL_FONT_SIZE,
-                        correct || selected ? context.boldFont() : context.normalFont(),
-                        color
-                );
-                lineY -= REVIEW_OPTION_LINE_HEIGHT;
-            }
-            contentHeight = Math.max(
-                    REVIEW_OPTION_LINE_HEIGHT,
-                    lines.size() * REVIEW_OPTION_LINE_HEIGHT
-            );
-        } else {
-            contentHeight = drawLatexOnPdf(
-                    context,
-                    prepareOptionLatex(value),
-                    formulaX,
-                    top,
-                    available,
-                    REVIEW_NORMAL_FONT_SIZE,
-                    color
-            );
+        float before = pdf.y();
+        pdf.latexBlock(toDisplayLatex(value), contentX, contentWidth, OPTION_SIZE, color);
+        float used = before - pdf.y();
+        if (used < 13f) {
+            pdf.setY(rowTop - 13f);
         }
-
-        context.moveDown(
-                Math.max(contentHeight, REVIEW_OPTION_LINE_HEIGHT) + 8f
-        );
+        pdf.down(8f);
     }
 
-    private PreparedQuestion classifyQuestionContent(String value) {
-        if (value == null || value.isBlank()) {
-            return new PreparedQuestion(true, "No question text available");
+    private void writeQuestionImage(PdfCanvas pdf, String imagePath) throws IOException {
+        File imageFile = resolveImage(imagePath);
+        if (imageFile == null) {
+            return;
         }
 
-        String source = value
-                .replace('\r', ' ')
-                .replace('\n', ' ')
-                .replace('\t', ' ')
-                .trim();
+        PDImageXObject image = PDImageXObject.createFromFileByContent(imageFile, pdf.document());
+        float scale = Math.min(1f, Math.min(CONTENT_WIDTH / image.getWidth(), 230f / image.getHeight()));
+        float width = image.getWidth() * scale;
+        float height = image.getHeight() * scale;
 
-        boolean mathematical = containsUnescapedDollar(source)
-                || containsUnicodeMathematics(source)
-                || MATHEMATICAL_COMMAND_PATTERN.matcher(source).find()
-                || SCRIPT_PATTERN.matcher(source).find()
-                || RATIO_PATTERN.matcher(source).find()
-                || EXPRESSION_PATTERN.matcher(source).find();
-
-        if (!mathematical) {
-            return new PreparedQuestion(
-                    true,
-                    source.replace("\\\\", "\n")
-                            .replaceAll("[ ]+", " ")
-                            .trim()
-            );
-        }
-
-        return new PreparedQuestion(false, prepareQuestionLatex(source));
+        pdf.ensureSpace(height + 14f);
+        float x = MARGIN + (CONTENT_WIDTH - width) / 2f;
+        pdf.stream().drawImage(image, x, pdf.y() - height, width, height);
+        pdf.down(height + 12f);
     }
 
-    private void writePlainQuestionText(
-            PdfReviewContext context,
-            String text
-    ) throws IOException {
-        String normalized = text == null || text.isBlank()
-                ? "No question text available"
-                : text.replace("\r\n", "\n")
-                .replace('\r', '\n')
-                .replace("\\\\", "\n");
-
-        boolean written = false;
-
-        for (String paragraph : normalized.split("\n", -1)) {
-            String clean = paragraph.trim().replaceAll("\\s+", " ");
-
-            if (clean.isBlank()) {
-                if (written) {
-                    context.moveDown(5f);
-                }
-                continue;
-            }
-
-            writeWrappedPdfText(
-                    context,
-                    clean,
-                    REVIEW_MARGIN,
-                    REVIEW_CONTENT_WIDTH,
-                    11f,
-                    15f,
-                    context.normalFont(),
-                    Color.BLACK
-            );
-            written = true;
-        }
-
-        context.moveDown(12f);
+    private void writeFooter(PdfCanvas pdf) throws IOException {
+        pdf.ensureSpace(34f);
+        pdf.down(8f);
+        pdf.line(MARGIN, pdf.y(), PAGE_SIZE.getWidth() - MARGIN, pdf.y(), BORDER, 0.7f);
+        pdf.down(16f);
+        pdf.text("Generated by Graded Attendance", MARGIN, SMALL_SIZE, pdf.normal(), Color.GRAY);
     }
 
-    private boolean isPlainOptionText(String value) {
-        return value == null
-                || value.isBlank()
-                || (!looksLikeLatex(value)
-                && !looksLikeMathematicalOption(value)
-                && !containsUnescapedDollar(value)
-                && !containsUnicodeMathematics(value));
+    /** Converts plain, Unicode-math and mixed $...$ content into JLaTeXMath input. */
+    private String toDisplayLatex(String raw) {
+        String value = cleanSource(raw);
+        if (value.isBlank()) {
+            return "\\text{No content available}";
+        }
+
+        value = stripOuterMathDelimiters(value);
+        value = unicodeToLatex(value);
+        value = normalizeUnsupportedCommands(value);
+
+        Matcher inlineMatcher = INLINE_MATH.matcher(value);
+        if (inlineMatcher.find()) {
+            StringBuilder mixed = new StringBuilder();
+            int start = 0;
+            do {
+                appendText(mixed, value.substring(start, inlineMatcher.start()));
+                mixed.append('{').append(inlineMatcher.group(1).trim()).append('}');
+                start = inlineMatcher.end();
+            } while (inlineMatcher.find());
+            appendText(mixed, value.substring(start));
+            return mixed.toString();
+        }
+
+        if (looksMathematical(value)) {
+            return normalizeMathWords(value);
+        }
+        return "\\text{" + escapeText(value) + "}";
     }
 
-    private boolean containsUnicodeMathematics(String value) {
-        if (value == null || value.isBlank()) {
-            return false;
-        }
-
-        for (int index = 0; index < value.length(); index++) {
-            char character = value.charAt(index);
-
-            if (isUnicodeSubscript(character)
-                    || isUnicodeSuperscript(character)
-                    || "×÷−–≤≥≠∞√πθαβγδλμσφω°→←⇒⇔∠±∓≈∝∑∏∫"
-                    .indexOf(character) >= 0) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private String prepareQuestionLatex(String value) {
-        if (value == null || value.isBlank()) {
-            return "\\text{No question text available}";
-        }
-
-        String source = normalizeLatexSource(value);
-
-        if (containsUnescapedDollar(source)) {
-            return convertDollarMixedContent(source);
-        }
-
-        source = removeLatexDelimiters(source);
-        int firstCommand = findFirstLatexCommand(source);
-
-        if (firstCommand > 0) {
-            String words = source.substring(0, firstCommand).trim();
-            String formula = normalizeLatexForJLatexMath(
-                    source.substring(firstCommand).trim()
-            );
-
-            return "\\begin{array}{l}\\text{"
-                    + escapeLatexText(words)
-                    + "}\\\\"
-                    + formula
-                    + "\\end{array}";
-        }
-
-        if (firstCommand == 0 || looksLikeLatex(source)) {
-            return normalizeLatexForJLatexMath(source);
-        }
-
-        int mathematicalWord = findFirstMathematicalWord(source);
-
-        if (mathematicalWord > 0) {
-            String words = source.substring(0, mathematicalWord).trim();
-            String formula = normalizeMathWords(
-                    source.substring(mathematicalWord).trim()
-            );
-
-            return "\\begin{array}{l}\\text{"
-                    + escapeLatexText(words)
-                    + "}\\\\"
-                    + formula
-                    + "\\end{array}";
-        }
-
-        if (looksLikeMathematicalOption(source)) {
-            return normalizeMathWords(source);
-        }
-
-        return "\\text{" + escapeLatexText(source) + "}";
-    }
-
-    private String prepareOptionLatex(String value) {
-        if (value == null || value.isBlank()) {
-            return "\\text{}";
-        }
-
-        String source = normalizeLatexSource(value);
-
-        if (containsUnescapedDollar(source)) {
-            return convertDollarMixedContent(source);
-        }
-
-        source = removeLatexDelimiters(source);
-
-        if (looksLikeLatex(source)) {
-            return normalizeLatexForJLatexMath(source);
-        }
-
-        if (looksLikeMathematicalOption(source)) {
-            return normalizeMathWords(source);
-        }
-
-        return "\\text{" + escapeLatexText(source) + "}";
-    }
-
-    private String normalizeLatexSource(String value) {
-        return value == null
-                ? ""
-                : value.replace('\r', ' ')
-                .replace('\n', ' ')
-                .replace('\t', ' ')
-                .trim()
-                .replaceAll("\\s+", " ");
-    }
-
-    private int findFirstLatexCommand(String value) {
-        String[] commands = {
-                "\\frac", "\\dfrac", "\\tfrac", "\\sqrt", "\\begin",
-                "\\left", "\\sin", "\\cos", "\\tan", "\\cot", "\\sec",
-                "\\csc", "\\operatorname", "\\mathrm", "\\sum", "\\prod",
-                "\\int", "\\lim", "\\vec", "\\overline", "\\underline",
-                "\\angle"
-        };
-
-        int earliest = -1;
-
-        for (String command : commands) {
-            int position = value.indexOf(command);
-            if (position >= 0 && (earliest < 0 || position < earliest)) {
-                earliest = position;
-            }
-        }
-
-        return earliest;
-    }
-
-    private int findFirstMathematicalWord(String value) {
-        Matcher matcher = MATHEMATICAL_WORD_PATTERN.matcher(value);
-        return matcher.find() ? matcher.start() : -1;
-    }
-
-    private boolean looksLikeLatex(String value) {
-        return value != null
-                && (value.contains("\\")
+    private boolean looksMathematical(String value) {
+        return LATEX_COMMAND.matcher(value).find()
+                || MATH_WORD.matcher(value).find()
+                || value.matches(".*(?:[=+*/^_]|\\d\\s*:\\s*\\d).*?")
                 || value.contains("^{")
-                || value.contains("_{"));
-    }
-
-    private boolean looksLikeMathematicalOption(String value) {
-        if (value == null || value.isBlank()) {
-            return false;
-        }
-
-        String lower = value.toLowerCase(Locale.ROOT);
-
-        return lower.matches(".*\\b(sin|cos|tan|cot|sec|cosec|csc|log|ln)\\b.*")
-                || value.matches(".*[=+\\-*/×÷^_].*")
-                || value.matches(".*\\d.*")
-                || value.contains("(")
-                || value.contains(")");
+                || value.contains("_{");
     }
 
     private String normalizeMathWords(String value) {
-        String result = normalizeLatexSource(value);
-        result = result.replaceAll("(?i)\\bcosec\\s*", "\\\\mathrm{cosec}\\\\,");
-        result = result.replaceAll("(?i)\\bcsc\\s*", "\\\\csc\\\\,");
-        result = result.replaceAll("(?i)\\bsec\\s*", "\\\\sec\\\\,");
-        result = result.replaceAll("(?i)\\bcot\\s*", "\\\\cot\\\\,");
-        result = result.replaceAll("(?i)\\btan\\s*", "\\\\tan\\\\,");
-        result = result.replaceAll("(?i)\\bsin\\s*", "\\\\sin\\\\,");
-        result = result.replaceAll("(?i)\\bcos\\s*", "\\\\cos\\\\,");
-        result = result.replaceAll("(?i)\\blog\\s*", "\\\\log\\\\,");
-        result = result.replaceAll("(?i)\\bln\\s*", "\\\\ln\\\\,");
-        return normalizeLatexForJLatexMath(result);
+        String result = value;
+        result = result.replaceAll("(?i)\\bcosec\\b", "\\\\mathrm{cosec}");
+        result = result.replaceAll("(?i)\\bcsc\\b", "\\\\csc");
+        result = result.replaceAll("(?i)\\bsec\\b", "\\\\sec");
+        result = result.replaceAll("(?i)\\bcot\\b", "\\\\cot");
+        result = result.replaceAll("(?i)\\btan\\b", "\\\\tan");
+        result = result.replaceAll("(?i)\\bsin\\b", "\\\\sin");
+        result = result.replaceAll("(?i)\\bcos\\b", "\\\\cos");
+        result = result.replaceAll("(?i)\\blog\\b", "\\\\log");
+        result = result.replaceAll("(?i)\\bln\\b", "\\\\ln");
+        return result;
     }
 
-    private String normalizeLatexForJLatexMath(String latex) {
-        if (latex == null || latex.isBlank()) {
-            return "\\text{}";
-        }
-
-        String value = removeLatexDelimiters(latex.trim());
-        value = convertUnicodeScriptsToLatex(value);
-        value = convertUnicodeMathSymbolsToLatex(value);
-        value = value.replaceAll(
-                "\\\\operatorname\\s*\\{([^{}]*)}",
-                "\\\\mathrm{$1}"
-        );
-        value = value.replaceAll(
-                "\\\\arccosec(?![A-Za-z])",
-                "\\\\mathrm{arccosec}"
-        );
-        value = value.replaceAll(
-                "\\\\arcsec(?![A-Za-z])",
-                "\\\\mathrm{arcsec}"
-        );
-        value = value.replaceAll(
-                "\\\\cosec(?![A-Za-z])",
-                "\\\\mathrm{cosec}"
-        );
-        return value.trim();
-    }
-
-    private String convertUnicodeScriptsToLatex(String value) {
-        if (value == null || value.isBlank()) {
-            return value == null ? "" : value;
-        }
-
-        StringBuilder result = new StringBuilder();
-        int index = 0;
-
-        while (index < value.length()) {
-            char character = value.charAt(index);
-
-            if (isUnicodeSubscript(character)) {
-                StringBuilder subscript = new StringBuilder();
-                while (index < value.length()
-                        && isUnicodeSubscript(value.charAt(index))) {
-                    subscript.append(unicodeSubscriptValue(value.charAt(index)));
-                    index++;
+    private String unicodeToLatex(String value) {
+        StringBuilder output = new StringBuilder();
+        int i = 0;
+        while (i < value.length()) {
+            char ch = value.charAt(i);
+            if (isSubscript(ch)) {
+                StringBuilder group = new StringBuilder();
+                while (i < value.length() && isSubscript(value.charAt(i))) {
+                    group.append(subscriptValue(value.charAt(i++)));
                 }
-                result.append("_{").append(subscript).append('}');
+                output.append("_{").append(group).append('}');
                 continue;
             }
-
-            if (isUnicodeSuperscript(character)) {
-                StringBuilder superscript = new StringBuilder();
-                while (index < value.length()
-                        && isUnicodeSuperscript(value.charAt(index))) {
-                    superscript.append(unicodeSuperscriptValue(value.charAt(index)));
-                    index++;
+            if (isSuperscript(ch)) {
+                StringBuilder group = new StringBuilder();
+                while (i < value.length() && isSuperscript(value.charAt(i))) {
+                    group.append(superscriptValue(value.charAt(i++)));
                 }
-                result.append("^{").append(superscript).append('}');
+                output.append("^{").append(group).append('}');
                 continue;
             }
-
-            result.append(character);
-            index++;
+            output.append(ch);
+            i++;
         }
 
-        return result.toString();
-    }
-
-    private boolean isUnicodeSubscript(char character) {
-        return switch (character) {
-            case '₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉',
-                 '₊', '₋', '₌', '₍', '₎', 'ₐ', 'ₑ', 'ₕ', 'ᵢ', 'ⱼ',
-                 'ₖ', 'ₗ', 'ₘ', 'ₙ', 'ₒ', 'ₚ', 'ᵣ', 'ₛ', 'ₜ', 'ᵤ',
-                 'ᵥ', 'ₓ' -> true;
-            default -> false;
-        };
-    }
-
-    private String unicodeSubscriptValue(char character) {
-        return switch (character) {
-            case '₀' -> "0"; case '₁' -> "1"; case '₂' -> "2";
-            case '₃' -> "3"; case '₄' -> "4"; case '₅' -> "5";
-            case '₆' -> "6"; case '₇' -> "7"; case '₈' -> "8";
-            case '₉' -> "9"; case '₊' -> "+"; case '₋' -> "-";
-            case '₌' -> "="; case '₍' -> "("; case '₎' -> ")";
-            case 'ₐ' -> "a"; case 'ₑ' -> "e"; case 'ₕ' -> "h";
-            case 'ᵢ' -> "i"; case 'ⱼ' -> "j"; case 'ₖ' -> "k";
-            case 'ₗ' -> "l"; case 'ₘ' -> "m"; case 'ₙ' -> "n";
-            case 'ₒ' -> "o"; case 'ₚ' -> "p"; case 'ᵣ' -> "r";
-            case 'ₛ' -> "s"; case 'ₜ' -> "t"; case 'ᵤ' -> "u";
-            case 'ᵥ' -> "v"; case 'ₓ' -> "x";
-            default -> String.valueOf(character);
-        };
-    }
-
-    private boolean isUnicodeSuperscript(char character) {
-        return switch (character) {
-            case '⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹',
-                 '⁺', '⁻', '⁼', '⁽', '⁾', 'ⁿ', 'ᵃ', 'ᵇ', 'ᶜ', 'ᵈ',
-                 'ᵉ', 'ᶠ', 'ᵍ', 'ʰ', 'ⁱ', 'ʲ', 'ᵏ', 'ˡ', 'ᵐ', 'ᵒ',
-                 'ᵖ', 'ʳ', 'ˢ', 'ᵗ', 'ᵘ', 'ᵛ', 'ʷ', 'ˣ', 'ʸ', 'ᶻ' -> true;
-            default -> false;
-        };
-    }
-
-    private String unicodeSuperscriptValue(char character) {
-        return switch (character) {
-            case '⁰' -> "0"; case '¹' -> "1"; case '²' -> "2";
-            case '³' -> "3"; case '⁴' -> "4"; case '⁵' -> "5";
-            case '⁶' -> "6"; case '⁷' -> "7"; case '⁸' -> "8";
-            case '⁹' -> "9"; case '⁺' -> "+"; case '⁻' -> "-";
-            case '⁼' -> "="; case '⁽' -> "("; case '⁾' -> ")";
-            case 'ⁿ' -> "n"; case 'ᵃ' -> "a"; case 'ᵇ' -> "b";
-            case 'ᶜ' -> "c"; case 'ᵈ' -> "d"; case 'ᵉ' -> "e";
-            case 'ᶠ' -> "f"; case 'ᵍ' -> "g"; case 'ʰ' -> "h";
-            case 'ⁱ' -> "i"; case 'ʲ' -> "j"; case 'ᵏ' -> "k";
-            case 'ˡ' -> "l"; case 'ᵐ' -> "m"; case 'ᵒ' -> "o";
-            case 'ᵖ' -> "p"; case 'ʳ' -> "r"; case 'ˢ' -> "s";
-            case 'ᵗ' -> "t"; case 'ᵘ' -> "u"; case 'ᵛ' -> "v";
-            case 'ʷ' -> "w"; case 'ˣ' -> "x"; case 'ʸ' -> "y";
-            case 'ᶻ' -> "z";
-            default -> String.valueOf(character);
-        };
-    }
-
-    private String convertUnicodeMathSymbolsToLatex(String value) {
-        if (value == null || value.isBlank()) {
-            return value == null ? "" : value;
-        }
-
-        return value
+        return output.toString()
                 .replace("×", "\\times ")
                 .replace("÷", "\\div ")
                 .replace("−", "-")
@@ -947,76 +483,26 @@ public final class ExamAnswerReviewGenerator {
                 .replace("∫", "\\int ");
     }
 
-    private boolean containsUnescapedDollar(String value) {
-        for (int index = 0; value != null && index < value.length(); index++) {
-            if (value.charAt(index) == '$'
-                    && !isEscapedCharacter(value, index)) {
-                return true;
-            }
-        }
-        return false;
+    private String normalizeUnsupportedCommands(String value) {
+        return value
+                .replaceAll("\\\\operatorname\\s*\\{([^{}]*)}", "\\\\mathrm{$1}")
+                .replaceAll("\\\\arccosec(?![A-Za-z])", "\\\\mathrm{arccosec}")
+                .replaceAll("\\\\arcsec(?![A-Za-z])", "\\\\mathrm{arcsec}")
+                .replaceAll("\\\\cosec(?![A-Za-z])", "\\\\mathrm{cosec}");
     }
 
-    private boolean isEscapedCharacter(String value, int index) {
-        int count = 0;
-        for (int current = index - 1;
-             current >= 0 && value.charAt(current) == '\\';
-             current--) {
-            count++;
-        }
-        return count % 2 != 0;
-    }
-
-    private String convertDollarMixedContent(String source) {
-        StringBuilder output = new StringBuilder();
-        StringBuilder part = new StringBuilder();
-        boolean formula = false;
-
-        for (int index = 0; index < source.length(); index++) {
-            char character = source.charAt(index);
-
-            if (character == '$' && !isEscapedCharacter(source, index)) {
-                appendMixedLatexSection(output, part.toString(), formula);
-                part.setLength(0);
-                formula = !formula;
-            } else {
-                part.append(character);
-            }
-        }
-
-        appendMixedLatexSection(output, part.toString(), formula);
-        return output.toString().trim();
-    }
-
-    private void appendMixedLatexSection(
-            StringBuilder output,
-            String section,
-            boolean formula
-    ) {
-        if (section == null || section.isEmpty()) {
-            return;
-        }
-
-        if (formula) {
-            output.append(normalizeLatexForJLatexMath(section.trim()));
-        } else if (section.isBlank()) {
+    private void appendText(StringBuilder output, String text) {
+        if (text == null || text.isBlank()) {
             output.append("\\;");
         } else {
-            output.append("\\text{")
-                    .append(escapeLatexText(section))
-                    .append('}');
+            output.append("\\text{").append(escapeText(text)).append('}');
         }
     }
 
-    private String escapeLatexText(String text) {
+    private String escapeText(String text) {
         StringBuilder result = new StringBuilder();
-
-        if (text == null) {
-            return "";
-        }
-
-        for (char character : text.toCharArray()) {
-            switch (character) {
+        for (char ch : text.toCharArray()) {
+            switch (ch) {
                 case '\\' -> result.append("\\backslash ");
                 case '{' -> result.append("\\{");
                 case '}' -> result.append("\\}");
@@ -1026,365 +512,122 @@ public final class ExamAnswerReviewGenerator {
                 case '_' -> result.append("\\_");
                 case '$' -> result.append("\\$");
                 case '^' -> result.append("\\hat{}");
-                default -> result.append(character);
+                default -> result.append(ch);
             }
         }
-
         return result.toString();
     }
 
-    private String removeLatexDelimiters(String text) {
-        if (text == null) {
+    private String cleanSource(String raw) {
+        if (raw == null) {
             return "";
         }
-
-        String value = text.trim();
-
-        if (value.length() >= 4
-                && value.startsWith("$$")
-                && value.endsWith("$$")) {
-            return value.substring(2, value.length() - 2).trim();
-        }
-
-        if (value.length() >= 2
-                && value.startsWith("$")
-                && value.endsWith("$")) {
-            return value.substring(1, value.length() - 1).trim();
-        }
-
-        if (value.length() >= 4
-                && value.startsWith("\\(")
-                && value.endsWith("\\)")) {
-            return value.substring(2, value.length() - 2).trim();
-        }
-
-        if (value.length() >= 4
-                && value.startsWith("\\[")
-                && value.endsWith("\\]")) {
-            return value.substring(2, value.length() - 2).trim();
-        }
-
-        return value;
+        String value = raw
+                .replace("<br>", " ")
+                .replace("<br/>", " ")
+                .replace("<br />", " ");
+        value = HTML_TAG.matcher(value).replaceAll("");
+        return value
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&amp;", "&")
+                .replace("&nbsp;", " ")
+                .replace('\r', ' ')
+                .replace('\n', ' ')
+                .replace('\t', ' ')
+                .trim()
+                .replaceAll("\\s+", " ");
     }
 
-    private float drawLatexOnPdf(
-            PdfReviewContext context,
-            String formula,
-            float x,
-            float topY,
-            float maxWidth,
-            float fontSize,
-            Color color
-    ) throws IOException {
-        BufferedImage image = LatexImageRenderer.render(
-                normalizeLatexForJLatexMath(formula),
-                fontSize,
-                color,
-                true
-        );
-
-        float quality = (float) LatexImageRenderer.RENDER_QUALITY;
-        float width = image.getWidth() / quality;
-        float height = image.getHeight() / quality;
-
-        if (maxWidth > 0 && width > maxWidth) {
-            float scale = maxWidth / width;
-            width *= scale;
-            height *= scale;
+    private String stripOuterMathDelimiters(String value) {
+        String text = value.trim();
+        if (text.length() >= 4 && text.startsWith("$$") && text.endsWith("$$")) {
+            return text.substring(2, text.length() - 2).trim();
         }
-
-        float oldY = context.y();
-        context.ensureSpace(height + 6f);
-
-        if (Float.compare(oldY, context.y()) != 0) {
-            topY = context.y();
+        if (text.length() >= 2 && text.startsWith("$") && text.endsWith("$")) {
+            return text.substring(1, text.length() - 1).trim();
         }
-
-        PDImageXObject pdfImage = LosslessFactory.createFromImage(
-                context.document(),
-                image
-        );
-
-        context.stream().drawImage(
-                pdfImage,
-                x,
-                topY - height,
-                width,
-                height
-        );
-
-        return height;
+        if (text.length() >= 4 && text.startsWith("\\(") && text.endsWith("\\)")) {
+            return text.substring(2, text.length() - 2).trim();
+        }
+        if (text.length() >= 4 && text.startsWith("\\[") && text.endsWith("\\]")) {
+            return text.substring(2, text.length() - 2).trim();
+        }
+        return text;
     }
 
-    private void writeQuestionImageIfPresent(
-            PdfReviewContext context,
-            PDDocument document,
-            String imagePath
-    ) throws IOException {
-        File imageFile = resolveQuestionImageFile(imagePath);
-
-        if (imageFile == null) {
-            return;
+    private Map<Integer, String> options(QuestionData question) {
+        if (question.option_data() == null || question.option_data().options() == null) {
+            return Collections.emptyMap();
         }
-
-        PDImageXObject image = PDImageXObject.createFromFileByContent(
-                imageFile,
-                document
-        );
-
-        float scale = Math.min(
-                1f,
-                Math.min(
-                        REVIEW_CONTENT_WIDTH / image.getWidth(),
-                        240f / image.getHeight()
-                )
-        );
-
-        float width = image.getWidth() * scale;
-        float height = image.getHeight() * scale;
-
-        context.ensureSpace(height + 15f);
-
-        float x = REVIEW_MARGIN + (REVIEW_CONTENT_WIDTH - width) / 2f;
-        context.stream().drawImage(
-                image,
-                x,
-                context.y() - height,
-                width,
-                height
-        );
-        context.setY(context.y() - height - 12f);
+        return question.option_data().options();
     }
 
-    private File resolveQuestionImageFile(String path) {
-        if (path == null || path.isBlank()) {
+    private int correctOption(QuestionData question) {
+        return question.option_data() == null ? 0 : question.option_data().option_index();
+    }
+
+    private int questionId(QuestionData question) {
+        if (question == null || isBlank(question.question_id())) {
+            throw new IllegalArgumentException("Question ID cannot be blank.");
+        }
+        try {
+            return Integer.parseInt(question.question_id().trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid question ID: " + question.question_id(), e);
+        }
+    }
+
+    private File resolveImage(String imagePath) {
+        if (isBlank(imagePath)) {
             return null;
         }
-
-        File direct = new File(path);
+        File direct = new File(imagePath.trim());
         if (direct.isFile()) {
             return direct;
         }
-
-        File relative = new File(Main.getRootPath(), path);
+        File relative = new File(Main.getRootPath(), imagePath.trim());
         return relative.isFile() ? relative : null;
     }
 
-    private void writePdfText(
-            PdfReviewContext context,
-            String text,
-            float x,
-            float y,
-            float size,
-            PDFont font,
-            Color color
-    ) throws IOException {
-        String value = sanitizePdfText(text);
-
-        if (value.isBlank()) {
-            return;
+    private InputStream resource(String path) {
+        InputStream stream = getClass().getResourceAsStream(path);
+        if (stream == null) {
+            throw new IllegalStateException("Required PDF resource was not found: " + path);
         }
-
-        context.stream().beginText();
-        try {
-            context.stream().setFont(font, size);
-            context.stream().setNonStrokingColor(color);
-            context.stream().newLineAtOffset(x, y);
-            context.stream().showText(value);
-        } finally {
-            context.stream().endText();
-        }
-    }
-
-    private void writeRightAlignedPdfText(
-            PdfReviewContext context,
-            String text,
-            float right,
-            float y,
-            float size,
-            PDFont font,
-            Color color
-    ) throws IOException {
-        String value = sanitizePdfText(text);
-        float width = font.getStringWidth(value) / 1000f * size;
-        writePdfText(context, value, right - width, y, size, font, color);
-    }
-
-    private void writeWrappedPdfText(
-            PdfReviewContext context,
-            String text,
-            float x,
-            float maxWidth,
-            float size,
-            float lineHeight,
-            PDFont font,
-            Color color
-    ) throws IOException {
-        for (String line : wrapPdfText(text, font, size, maxWidth)) {
-            context.ensureSpace(lineHeight);
-            writePdfText(
-                    context,
-                    line,
-                    x,
-                    context.y(),
-                    size,
-                    font,
-                    color
-            );
-            context.moveDown(lineHeight);
-        }
-    }
-
-    private List<String> wrapPdfText(
-            String text,
-            PDFont font,
-            float size,
-            float maxWidth
-    ) throws IOException {
-        List<String> lines = new ArrayList<>();
-        String sanitized = sanitizePdfText(text).trim();
-
-        if (sanitized.isEmpty()) {
-            return List.of("");
-        }
-
-        StringBuilder current = new StringBuilder();
-
-        for (String word : sanitized.split("\\s+")) {
-            String candidate = current.isEmpty()
-                    ? word
-                    : current + " " + word;
-
-            if (font.getStringWidth(candidate) / 1000f * size <= maxWidth) {
-                current.setLength(0);
-                current.append(candidate);
-            } else {
-                if (!current.isEmpty()) {
-                    lines.add(current.toString());
-                }
-
-                if (font.getStringWidth(word) / 1000f * size <= maxWidth) {
-                    current.setLength(0);
-                    current.append(word);
-                } else {
-                    List<String> fragments = splitLongWord(
-                            word,
-                            font,
-                            size,
-                            maxWidth
-                    );
-                    for (int index = 0; index < fragments.size() - 1; index++) {
-                        lines.add(fragments.get(index));
-                    }
-                    current.setLength(0);
-                    current.append(fragments.get(fragments.size() - 1));
-                }
-            }
-        }
-
-        if (!current.isEmpty()) {
-            lines.add(current.toString());
-        }
-
-        return lines.isEmpty() ? List.of("") : lines;
-    }
-
-    private List<String> splitLongWord(
-            String word,
-            PDFont font,
-            float size,
-            float maxWidth
-    ) throws IOException {
-        List<String> parts = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
-
-        for (int index = 0; index < word.length(); index++) {
-            char character = word.charAt(index);
-            String candidate = current.toString() + character;
-
-            if (!current.isEmpty()
-                    && font.getStringWidth(candidate) / 1000f * size > maxWidth) {
-                parts.add(current.toString());
-                current.setLength(0);
-            }
-
-            current.append(character);
-        }
-
-        if (!current.isEmpty()) {
-            parts.add(current.toString());
-        }
-
-        return parts.isEmpty() ? List.of(word) : parts;
-    }
-
-    private void drawPdfLine(
-            PdfReviewContext context,
-            float x1,
-            float y1,
-            float x2,
-            float y2,
-            Color color,
-            float width
-    ) throws IOException {
-        context.stream().setStrokingColor(color);
-        context.stream().setLineWidth(width);
-        context.stream().moveTo(x1, y1);
-        context.stream().lineTo(x2, y2);
-        context.stream().stroke();
-    }
-
-    private void writePdfFooterNote(PdfReviewContext context) throws IOException {
-        context.ensureSpace(35f);
-        context.moveDown(10f);
-
-        drawPdfLine(
-                context,
-                REVIEW_MARGIN,
-                context.y(),
-                REVIEW_PAGE_SIZE.getWidth() - REVIEW_MARGIN,
-                context.y(),
-                new Color(210, 218, 228),
-                0.7f
-        );
-        context.moveDown(17f);
-
-        writePdfText(
-                context,
-                "Generated by Graded Attendance",
-                REVIEW_MARGIN,
-                context.y(),
-                REVIEW_SMALL_FONT_SIZE,
-                context.normalFont(),
-                Color.GRAY
-        );
-    }
-
-    private int parseQuestionId(QuestionData question) {
-        if (question == null
-                || question.question_id() == null
-                || question.question_id().isBlank()) {
-            throw new IllegalArgumentException("Question ID cannot be blank.");
-        }
-
-        try {
-            return Integer.parseInt(question.question_id());
-        } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException(
-                    "Invalid question ID: " + question.question_id(),
-                    exception
-            );
-        }
+        return stream;
     }
 
     private boolean isValidOption(Integer option) {
         return option != null && option >= 1 && option <= 4;
     }
 
-    private String nullSafePdfText(String value) {
-        return value == null || value.isBlank()
-                ? "Not available"
-                : sanitizePdfText(value.trim());
+    private String optionLetter(int option) {
+        return switch (option) {
+            case 1 -> "A";
+            case 2 -> "B";
+            case 3 -> "C";
+            case 4 -> "D";
+            default -> "-";
+        };
+    }
+
+    private String safe(Object value) {
+        if (value == null || value.toString().isBlank()) {
+            return "Not available";
+        }
+        return sanitizePdfText(value.toString().trim());
+    }
+
+    private String requireText(String value, String message) {
+        if (isBlank(value)) {
+            throw new IllegalArgumentException(message);
+        }
+        return value.trim();
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private String sanitizePdfText(String value) {
@@ -1395,8 +638,8 @@ public final class ExamAnswerReviewGenerator {
                 .replaceAll("[\\p{Cc}&&[^\\n\\r]]", "");
     }
 
-    private String sanitizePdfFileName(String value) {
-        String result = value == null || value.isBlank()
+    private String sanitizeFileName(String value) {
+        String result = isBlank(value)
                 ? "Answer_Review.pdf"
                 : value.trim()
                 .replaceAll("[\\\\/:*?\"<>|]", "_")
@@ -1406,21 +649,140 @@ public final class ExamAnswerReviewGenerator {
         if (!result.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             result += ".pdf";
         }
-
-        return result.length() > 150
-                ? result.substring(0, 146) + ".pdf"
-                : result;
+        return result.length() > 150 ? result.substring(0, 146) + ".pdf" : result;
     }
 
-    private String optionIndexToLetter(int value) {
-        return switch (value) {
-            case 1 -> "A";
-            case 2 -> "B";
-            case 3 -> "C";
-            case 4 -> "D";
-            default -> "-";
-        };
+    private boolean isSubscript(char ch) {
+        return "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ".indexOf(ch) >= 0;
     }
+
+    private String subscriptValue(char ch) {
+        String source = "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ";
+        String target = "0123456789+-=()aehijklmnoprstuvx";
+        int index = source.indexOf(ch);
+        return index >= 0 ? String.valueOf(target.charAt(index)) : String.valueOf(ch);
+    }
+
+    private boolean isSuperscript(char ch) {
+        return "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ".indexOf(ch) >= 0;
+    }
+
+    private String superscriptValue(char ch) {
+        String source = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷˣʸᶻ";
+        String target = "0123456789+-=()nabcdefghijklmnopqrstuvwyxz";
+        int index = source.indexOf(ch);
+        return index >= 0 && index < target.length()
+                ? String.valueOf(target.charAt(index))
+                : String.valueOf(ch);
+    }
+
+
+    /**
+     * Uses the same rendering concept as ExamPdfGenerator: a LatexView is laid
+     * out and snapshotted at 6x on the JavaFX Application Thread. The bitmap is
+     * cached and embedded losslessly in PDFBox.
+     */
+    private BufferedImage renderLatexImage(String formula, float fontSize, Color awtColor) {
+        RenderKey key = new RenderKey(formula, fontSize, awtColor.getRGB());
+        BufferedImage cached = latexImageCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
+
+        LatexView view = new LatexView();
+        applyLatexViewValue(view, formula, fontSize);
+        view.applyCss();
+        view.autosize();
+
+        // LatexView extends Canvas and updates its own canvas dimensions after
+        // the formula is rendered, matching the ExamPdfGenerator workflow.
+        double logicalWidth = Math.max(1.0, view.getWidth());
+        double logicalHeight = Math.max(1.0, view.getHeight());
+        if (!Double.isFinite(logicalWidth) || logicalWidth <= 1.0) {
+            logicalWidth = Math.max(1.0, view.getBoundsInLocal().getWidth());
+        }
+        if (!Double.isFinite(logicalHeight) || logicalHeight <= 1.0) {
+            logicalHeight = Math.max(1.0, view.getBoundsInLocal().getHeight());
+        }
+
+        SnapshotParameters parameters = new SnapshotParameters();
+        parameters.setFill(javafx.scene.paint.Color.TRANSPARENT);
+        parameters.setTransform(new Scale(RENDER_SCALE, RENDER_SCALE));
+
+        WritableImage snapshot = new WritableImage(
+                Math.max(1, (int) Math.ceil(logicalWidth * RENDER_SCALE)),
+                Math.max(1, (int) Math.ceil(logicalHeight * RENDER_SCALE))
+        );
+        view.snapshot(parameters, snapshot);
+
+        BufferedImage image = SwingFXUtils.fromFXImage(snapshot, null);
+        BufferedImage tinted = tintPreservingAlpha(image, awtColor);
+        latexImageCache.put(key, tinted);
+        return tinted;
+    }
+
+    /**
+     * LatexView versions in this project have used either JavaBean setters or
+     * JavaFX properties. Reflection keeps this generator compatible with both
+     * forms without duplicating LatexView implementation details.
+     */
+    private void applyLatexViewValue(LatexView view, String formula, float fontSize) {
+        boolean formulaApplied = invokeSetter(view, "setFormula", String.class, formula);
+        if (!formulaApplied) {
+            formulaApplied = invokePropertySetter(view, "formulaProperty", formula);
+        }
+        if (!formulaApplied) {
+            throw new IllegalStateException("LatexView does not expose setFormula(String) or formulaProperty().");
+        }
+
+        boolean sizeApplied = invokeSetter(view, "setFontSize", double.class, (double) fontSize)
+                || invokeSetter(view, "setFontSize", float.class, fontSize)
+                || invokePropertySetter(view, "fontSizeProperty", (double) fontSize);
+        if (!sizeApplied) {
+            view.setStyle("-fx-font-size: " + fontSize + "px;");
+        }
+    }
+
+    private boolean invokeSetter(Object target, String method, Class<?> parameterType, Object value) {
+        try {
+            target.getClass().getMethod(method, parameterType).invoke(target, value);
+            return true;
+        } catch (ReflectiveOperationException ignored) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private boolean invokePropertySetter(Object target, String method, Object value) {
+        try {
+            Object property = target.getClass().getMethod(method).invoke(target);
+            if (property instanceof javafx.beans.property.Property writable) {
+                writable.setValue(value);
+                return true;
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // Fall through to the next supported LatexView API.
+        }
+        return false;
+    }
+
+    private BufferedImage tintPreservingAlpha(BufferedImage source, Color color) {
+        BufferedImage result = new BufferedImage(
+                source.getWidth(),
+                source.getHeight(),
+                BufferedImage.TYPE_INT_ARGB
+        );
+        int rgb = color.getRGB() & 0x00FFFFFF;
+        for (int y = 0; y < source.getHeight(); y++) {
+            for (int x = 0; x < source.getWidth(); x++) {
+                int alpha = (source.getRGB(x, y) >>> 24) & 0xFF;
+                result.setRGB(x, y, (alpha << 24) | rgb);
+            }
+        }
+        return result;
+    }
+
+    private record RenderKey(String formula, float fontSize, int rgb) { }
 
     public record AnswerReviewPdfResult(
             String studentEd,
@@ -1432,36 +794,35 @@ public final class ExamAnswerReviewGenerator {
             int wrong,
             int unanswered,
             File pdfFile
-    ) {
-    }
+    ) { }
 
-    private record PreparedQuestion(boolean plainText, String content) {
-    }
+    private record Score(
+            int attempted,
+            int correct,
+            int wrong,
+            int unanswered,
+            int obtainedMarks,
+            int totalMarks
+    ) { }
 
-    private static final class PdfReviewContext implements AutoCloseable {
+    private final class PdfCanvas implements AutoCloseable {
         private final PDDocument document;
         private final PDFont normalFont;
         private final PDFont boldFont;
         private PDPageContentStream stream;
         private float y;
 
-        private PdfReviewContext(
-                PDDocument document,
-                PDFont normalFont,
-                PDFont boldFont
-        ) throws IOException {
+        private PdfCanvas(PDDocument document, PDFont normalFont, PDFont boldFont) throws IOException {
             this.document = document;
             this.normalFont = normalFont;
             this.boldFont = boldFont;
-            createPage();
+            newPage();
         }
 
-        private void createPage() throws IOException {
-            closeCurrentStream();
-
-            PDPage page = new PDPage(REVIEW_PAGE_SIZE);
+        private void newPage() throws IOException {
+            closeStream();
+            PDPage page = new PDPage(PAGE_SIZE);
             document.addPage(page);
-
             stream = new PDPageContentStream(
                     document,
                     page,
@@ -1469,45 +830,150 @@ public final class ExamAnswerReviewGenerator {
                     true,
                     true
             );
-
-            y = REVIEW_PAGE_SIZE.getHeight() - REVIEW_TOP_MARGIN;
+            y = PAGE_SIZE.getHeight() - TOP_MARGIN;
         }
 
-        private void ensureSpace(float height) throws IOException {
-            if (y - height < REVIEW_BOTTOM_MARGIN) {
-                createPage();
+        private void ensureSpace(float requiredHeight) throws IOException {
+            if (y - requiredHeight < BOTTOM_MARGIN) {
+                newPage();
             }
         }
 
-        private PDPageContentStream stream() {
-            return stream;
+        private void text(String text, float x, float size, PDFont font, Color color) throws IOException {
+            String value = text == null ? "" : text.replace('\0', ' ');
+            if (value.isBlank()) {
+                return;
+            }
+            stream.beginText();
+            try {
+                stream.setFont(font, size);
+                stream.setNonStrokingColor(color);
+                stream.newLineAtOffset(x, y);
+                stream.showText(value);
+            } finally {
+                stream.endText();
+            }
         }
 
-        private PDDocument document() {
-            return document;
+        private void rightText(String text, float right, float size, PDFont font, Color color) throws IOException {
+            float width = font.getStringWidth(text) / 1000f * size;
+            text(text, right - width, size, font, color);
         }
 
-        private PDFont normalFont() {
-            return normalFont;
+        private void wrappedText(
+                String text,
+                float x,
+                float maxWidth,
+                float size,
+                float lineHeight,
+                PDFont font,
+                Color color
+        ) throws IOException {
+            for (String line : wrap(text, font, size, maxWidth)) {
+                ensureSpace(lineHeight);
+                text(line, x, size, font, color);
+                down(lineHeight);
+            }
         }
 
-        private PDFont boldFont() {
-            return boldFont;
+        private List<String> wrap(String text, PDFont font, float size, float maxWidth) throws IOException {
+            String value = text == null ? "" : text.trim().replaceAll("\\s+", " ");
+            if (value.isBlank()) {
+                return List.of("");
+            }
+
+            List<String> lines = new ArrayList<>();
+            StringBuilder current = new StringBuilder();
+            for (String word : value.split(" ")) {
+                String candidate = current.isEmpty() ? word : current + " " + word;
+                if (width(candidate, font, size) <= maxWidth) {
+                    current.setLength(0);
+                    current.append(candidate);
+                } else {
+                    if (!current.isEmpty()) {
+                        lines.add(current.toString());
+                    }
+                    current.setLength(0);
+                    current.append(word);
+                }
+            }
+            if (!current.isEmpty()) {
+                lines.add(current.toString());
+            }
+            return lines;
+        }
+
+        private float width(String text, PDFont font, float size) throws IOException {
+            return font.getStringWidth(text) / 1000f * size;
+        }
+
+        private void latexBlock(
+                String formula,
+                float x,
+                float maxWidth,
+                float fontSize,
+                Color color
+        ) throws IOException {
+            BufferedImage rendered = renderLatexImage(formula, fontSize, color);
+            float width = (float) (rendered.getWidth() / RENDER_SCALE);
+            float height = (float) (rendered.getHeight() / RENDER_SCALE);
+
+            if (width > maxWidth && maxWidth > 0) {
+                float scale = maxWidth / width;
+                width *= scale;
+                height *= scale;
+            }
+
+            ensureSpace(height + 3f);
+            PDImageXObject image = LosslessFactory.createFromImage(document, rendered);
+            stream.drawImage(image, x, y - height, width, height);
+            down(Math.max(height, 12f));
+        }
+
+        private void line(
+                float x1,
+                float y1,
+                float x2,
+                float y2,
+                Color color,
+                float width
+        ) throws IOException {
+            stream.setStrokingColor(color);
+            stream.setLineWidth(width);
+            stream.moveTo(x1, y1);
+            stream.lineTo(x2, y2);
+            stream.stroke();
+        }
+
+        private void down(float amount) {
+            y -= amount;
         }
 
         private float y() {
             return y;
         }
 
-        private void setY(float value) {
-            y = value;
+        private void setY(float y) {
+            this.y = y;
         }
 
-        private void moveDown(float value) {
-            y -= value;
+        private PDFont normal() {
+            return normalFont;
         }
 
-        private void closeCurrentStream() throws IOException {
+        private PDFont bold() {
+            return boldFont;
+        }
+
+        private PDDocument document() {
+            return document;
+        }
+
+        private PDPageContentStream stream() {
+            return stream;
+        }
+
+        private void closeStream() throws IOException {
             if (stream != null) {
                 stream.close();
                 stream = null;
@@ -1516,7 +982,7 @@ public final class ExamAnswerReviewGenerator {
 
         @Override
         public void close() throws IOException {
-            closeCurrentStream();
+            closeStream();
         }
     }
 }

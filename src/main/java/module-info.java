@@ -49,6 +49,7 @@ module org.graded_classes.graded_attendance {
     exports org.graded_classes.graded_attendance.calender;
     opens org.graded_classes.graded_attendance.calender;
     exports org.graded_classes.graded_attendance.components;
+    exports org.graded_classes.graded_attendance.controller.tts;
     opens org.graded_classes.graded_attendance.components;
     opens org.graded_classes.graded_attendance.controller.quiz to
             java.sql, javafx.fxml, javafx.graphics, org.xerial.sqlitejdbc;

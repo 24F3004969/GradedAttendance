@@ -21,6 +21,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -34,6 +35,7 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.graded_classes.graded_attendance.GradedResourceLoader;
+import org.graded_classes.graded_attendance.R;
 import org.graded_classes.graded_attendance.controller.home.MainController;
 import org.graded_classes.graded_attendance.data.Student;
 
@@ -647,4 +649,14 @@ public class ExamReport implements Initializable {
         alert.setContentText(message == null || message.isBlank() ? "An unknown error occurred." : message);
         alert.show();
     }
+    @FXML
+    void analysis(MouseEvent event) {
+        String subject=((VBox)(event.getSource())).getId();
+        var ovb=new StudentPerformanceAnalysisController(mainController,subject);
+           mainController.modalPane.show(mainController.gradedFxmlLoader.
+                   createView(R.student_performance_analysis,ovb));
+           ovb.loadStudent(search.getText().split(" ")[0]);
+
+    }
+
 }

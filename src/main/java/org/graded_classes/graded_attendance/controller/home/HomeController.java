@@ -2,6 +2,9 @@ package org.graded_classes.graded_attendance.controller.home;
 
 import atlantafx.base.controls.ModalPane;
 import com.dlsc.gemsfx.SVGImageView;
+import com.dlsc.gemsfx.util.GemsFXAtlantaFX;
+import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -10,7 +13,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -22,9 +27,9 @@ import javafx.stage.Stage;
 import org.graded_classes.graded_attendance.GradedFxmlLoader;
 import org.graded_classes.graded_attendance.GradedResourceLoader;
 import org.graded_classes.graded_attendance.R;
-
 import org.graded_classes.graded_attendance.controller.camera.CameraController;
 import org.graded_classes.graded_attendance.controller.fee.FeeReport;
+import org.graded_classes.graded_attendance.controller.tts.RealTimeTts;
 import org.graded_classes.graded_attendance.data.GradedDataLoader;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -119,7 +124,7 @@ public class HomeController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
         logo.setSvgUrl(GradedResourceLoader.load("icons/my-logo.svg"));
         selectedItem = stu_atten;
-        studentAttendance= new StudentAttendance(mainController, gradedFxmlLoader, outer_main_box, "stu_atten");
+        studentAttendance = new StudentAttendance(mainController, gradedFxmlLoader, outer_main_box, "stu_atten");
         VBox studentAttendanceLayout = (VBox) mainController.gradedFxmlLoader.createView(R.student_attendance_layout,
                 new StudentAttendance(mainController, gradedFxmlLoader, outer_main_box, "stu_atten"));
         dummy_box.setMinHeight(70);
@@ -190,29 +195,63 @@ public class HomeController implements Initializable {
         modalPane.show(dialog);
     }
 
-    CameraController  cameraController;
+    CameraController cameraController;
+    public RealTimeTts realTimeTts;
 
     @FXML
     void onReport(ActionEvent event) {
         Button source = (Button) event.getSource();
-        FontIcon button = (FontIcon) source.getGraphic();
-        if (button.getStyleClass().contains("fee-report-icon"))
+        FontIcon icon = (FontIcon) source.getGraphic();
+
+        if (icon.getStyleClass().contains("fee-report-icon")) {
             modalPane.show(mainController.gradedFxmlLoader.createView(R.fee_report, new FeeReport(mainController)));
-        else {
+            return;
+        }
+
+        source.setDisable(true);
+
+        Task<RealTimeTts> initializationTask = new Task<>() {
+            @Override
+            protected RealTimeTts call() throws Exception {
+                RealTimeTts realTimeTts1 = new RealTimeTts();
+                realTimeTts1.init();
+                realTimeTts1.readAloud("Completed");
+                return realTimeTts1;
+            }
+        };
+
+        initializationTask.setOnSucceeded(workerEvent -> {
+            source.setDisable(false);
+            realTimeTts = initializationTask.getValue();
+
             Stage stage = new Stage();
             cameraController = new CameraController(mainController, this);
-            var cam = (Parent) mainController.gradedFxmlLoader.createView(R.camera, cameraController);
-            Scene scene = new Scene(cam);
+            Parent cameraView = (Parent) mainController.gradedFxmlLoader.createView(R.camera, cameraController);
+            Scene scene = new Scene(cameraView);
+            GemsFXAtlantaFX.applyTo(scene);
             stage.setTitle("GradeEd Attendance");
             stage.getIcons().add(new Image(GradedResourceLoader.load("icons/app_icon.png")));
-
             stage.setScene(scene);
-            stage.show();
-            stage.setOnCloseRequest(event1 -> {
+
+            stage.setOnCloseRequest(closeEvent -> {
                 cameraController.stopCamera();
                 cameraController.dispose();
+                realTimeTts.close();
             });
-        }
+
+            stage.show();
+        });
+
+        initializationTask.setOnFailed(workerEvent -> {
+            source.setDisable(false);
+            Throwable error = initializationTask.getException();
+            error.printStackTrace();
+            new Alert(Alert.AlertType.ERROR, "Could not initialize text-to-speech:\n" + error.getMessage(), ButtonType.OK).showAndWait();
+        });
+
+        Thread initializationThread = new Thread(initializationTask, "real-time-tts-initializer");
+        initializationThread.setDaemon(true);
+        initializationThread.start();
     }
 
 }

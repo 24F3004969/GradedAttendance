@@ -11,131 +11,143 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-public class RealTimeTts {
+public class RealTimeTts implements AutoCloseable {
 
-    private static SourceDataLine line;
-    OfflineTts tts;
+    private SourceDataLine line;
+    private OfflineTts tts;
+    private int currentSampleRate = -1;
+    private boolean closed;
 
-    public void init(){
+    public void init() {
+        if (tts != null) {
+            return;
+        }
+
         Path modelDir;
-
-        Path devModelDir = Paths.get(
-                System.getProperty("user.dir"),
-                "models",
-                "vits-piper-en_US-lessac-medium"
-        );
+        Path devModelDir = Paths.get(System.getProperty("user.dir"), "models", "vits-piper-en_US-lessac-medium");
 
         if (Files.exists(devModelDir)) {
-            // Running from IntelliJ
             modelDir = devModelDir;
         } else {
-            // Running from packaged app
-            Path appDir = null;
             try {
-                appDir = Paths.get(
-                                RealTimeTts.class.getProtectionDomain()
-                                        .getCodeSource()
-                                        .getLocation()
-                                        .toURI())
-                        .getParent();
+                Path appDir = Paths.get(RealTimeTts.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParent();
+                modelDir = appDir.resolve("models").resolve("vits-piper-en_US-lessac-medium");
             } catch (URISyntaxException e) {
-                throw new RuntimeException(e);
+                throw new IllegalStateException("Could not locate the TTS model directory", e);
             }
-
-            modelDir = appDir
-                    .resolve("models")
-                    .resolve("vits-piper-en_US-lessac-medium");
         }
 
-        System.out.println("Using model dir: " + modelDir);
+        Path modelPath = modelDir.resolve("en_US-lessac-medium.onnx");
+        Path tokensPath = modelDir.resolve("tokens.txt");
+        Path dataPath = modelDir.resolve("espeak-ng-data");
 
-        OfflineTtsVitsModelConfig vitsConfig =
-                OfflineTtsVitsModelConfig.builder()
-                        .setModel(modelDir.resolve("en_US-lessac-medium.onnx").toString())
-                        .setTokens(modelDir.resolve("tokens.txt").toString())
-                        .setDataDir(modelDir.resolve("espeak-ng-data").toString())
-                        .build();
-        OfflineTtsModelConfig modelConfig =
-                OfflineTtsModelConfig.builder()
-                        .setVits(vitsConfig)
-                        .setNumThreads(Runtime.getRuntime().availableProcessors())
-                        .setDebug(false)
-                        .build();
+        if (!Files.isRegularFile(modelPath)) {
+            throw new IllegalStateException("TTS model not found: " + modelPath);
+        }
 
-        OfflineTtsConfig config =
-                OfflineTtsConfig.builder()
-                        .setModel(modelConfig)
-                        .build();
+        if (!Files.isRegularFile(tokensPath)) {
+            throw new IllegalStateException("TTS tokens not found: " + tokensPath);
+        }
+
+        if (!Files.isDirectory(dataPath)) {
+            throw new IllegalStateException("TTS data directory not found: " + dataPath);
+        }
+
+        int processorCount = Runtime.getRuntime().availableProcessors();
+        int ttsThreads = Math.max(1, processorCount - 2);
+
+        OfflineTtsVitsModelConfig vitsConfig = OfflineTtsVitsModelConfig.builder().setModel(modelPath.toString()).setTokens(tokensPath.toString()).setDataDir(dataPath.toString()).build();
+        OfflineTtsModelConfig modelConfig = OfflineTtsModelConfig.builder().setVits(vitsConfig).setNumThreads(ttsThreads).setDebug(false).build();
+        OfflineTtsConfig config = OfflineTtsConfig.builder().setModel(modelConfig).build();
 
         tts = new OfflineTts(config);
+        closed = false;
+    }
+    public synchronized void readAloud(String text) {
+        if (closed || tts == null) {
+            throw new IllegalStateException("RealTimeTts has not been initialized or has already been closed");
+        }
+
+        if (text == null || text.isBlank()) {
+            return;
+        }
+
+        GeneratedAudio audio = tts.generateWithCallback(text, 0, 1.0f, samples -> 1);
+        initializeAudioLine(audio.getSampleRate());
+        playAudio(audio);
+        line.drain();
     }
 
-    public void readAloud(String text) {
-        boolean audioInitialized = false;
-        GeneratedAudio audio =
-                tts.generateWithCallback(
-                        text,
-                        0,
-                        1.0f,
-                        samples -> 1
-                );
+    private void initializeAudioLine(int sampleRate) {
+        if (line != null && line.isOpen() && currentSampleRate == sampleRate) {
+            return;
+        }
 
-        if (!audioInitialized) {
+        closeAudioLine();
 
-            AudioFormat format =
-                    new AudioFormat(
-                            audio.getSampleRate(),
-                            16,
-                            1,
-                            true,
-                            false
-                    );
+        AudioFormat format = new AudioFormat(sampleRate, 16, 1, true, false);
 
-            try {
-                line = AudioSystem.getSourceDataLine(format);
-            } catch (LineUnavailableException e) {
-                throw new RuntimeException(e);
-            }
-            try {
-                line.open(format);
-            } catch (LineUnavailableException e) {
-                throw new RuntimeException(e);
-            }
+        try {
+            line = AudioSystem.getSourceDataLine(format);
+            line.open(format);
             line.start();
-            playAudio(audio);
+            currentSampleRate = sampleRate;
+        } catch (LineUnavailableException e) {
+            closeAudioLine();
+            throw new IllegalStateException("Audio output is unavailable", e);
         }
     }
 
-    private static void playAudio(GeneratedAudio audio) {
-
+    private void playAudio(GeneratedAudio audio) {
         float[] samples = audio.getSamples();
-
         byte[] pcm = new byte[samples.length * 2];
-
         int index = 0;
 
         for (float sample : samples) {
-
-            short value = (short) (sample * 32767);
-
-            pcm[index++] = (byte) (value & 0xff);
-            pcm[index++] = (byte) ((value >> 8) & 0xff);
+            float clampedSample = Math.clamp(sample, -1.0f, 1.0f);
+            short value = (short) Math.round(clampedSample * 32767.0f);
+            pcm[index++] = (byte) (value & 0xFF);
+            pcm[index++] = (byte) ((value >> 8) & 0xFF);
         }
 
-        line.write(pcm, 0, pcm.length);
-    }
-    public void stop() {
-        line.drain();
-        line.stop();
-        line.close();
+        int offset = 0;
 
-        tts.release();
+        while (offset < pcm.length && !closed) {
+            offset += line.write(pcm, offset, pcm.length - offset);
+        }
     }
 
-    static void main() {
-        RealTimeTts realTimeTts=new RealTimeTts();
-        realTimeTts.init();
-        realTimeTts.readAloud("ED01 shifa u are marked as present");
-        realTimeTts.stop();
+    public synchronized void stopSpeaking() {
+        if (line != null && line.isOpen()) {
+            line.stop();
+            line.flush();
+            line.start();
+        }
+    }
+
+    private void closeAudioLine() {
+        if (line != null) {
+            line.stop();
+            line.flush();
+            line.close();
+            line = null;
+        }
+
+        currentSampleRate = -1;
+    }
+
+    @Override
+    public synchronized void close() {
+        if (closed) {
+            return;
+        }
+
+        closed = true;
+        closeAudioLine();
+
+        if (tts != null) {
+            tts.release();
+            tts = null;
+        }
     }
 }

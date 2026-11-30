@@ -59,7 +59,8 @@ public final class CameraController {
     private static final int REQUIRED_NO_FACE_FRAMES = 8;
     private static final int MAX_CAMERA_INDEX = 5;
     private static final int MAX_READ_FAILURES = 5;
-    @FXML private Button rebuildAllButton;
+    @FXML
+    private Button rebuildAllButton;
     private static final double DEFAULT_SIMILARITY_THRESHOLD = 0.60;
     private static final double DEFAULT_SCORE_MARGIN = 0.06;
     private static final int DEFAULT_REQUIRED_CHECKS = 3;
@@ -71,29 +72,65 @@ public final class CameraController {
     private final AtomicBoolean folderTraining = new AtomicBoolean(false);
     private final MainController mainController;
     private final HomeController homeController;
-    @FXML private PhotoView cameraView;
-    @FXML private Button addStudent;
-    @FXML private ScrollPane scrollAtt;
-    @FXML private VBox glasses;
-    @FXML private VBox hijab;
-    @FXML private HBox checkBoxGroup;
-    @FXML private ComboBox<CameraDevice> cameraList;
-    @FXML private SearchField<String> searchBox;
-    @FXML private Button startCapture;
-    @FXML private SVGImageView myLogo;
-    @FXML private SVGImageView background;
-    @FXML private Label gFront, hFront, ldFront, llFront, nFront, nDown, nLeft, nRight, outputMessage;
-    @FXML public ToggleGroup modes;
+    @FXML
+    private PhotoView cameraView;
+    @FXML
+    private Button addStudent;
+    @FXML
+    private ScrollPane scrollAtt;
+    @FXML
+    private VBox glasses;
+    @FXML
+    private VBox hijab;
+    @FXML
+    private HBox checkBoxGroup;
+    @FXML
+    private ComboBox<CameraDevice> cameraList;
+    @FXML
+    private SearchField<String> searchBox;
+    @FXML
+    private Button startCapture;
+    @FXML
+    private SVGImageView myLogo;
+    @FXML
+    private SVGImageView background;
+    @FXML
+    private Label gFront, hFront, ldFront, llFront, nFront, nDown, nLeft, nRight, outputMessage;
+    @FXML
+    public ToggleGroup modes;
     private final ObservableList<String> studentData = FXCollections.observableArrayList();
     private final List<Button> completedCaptureButtons = new ArrayList<>();
     private final Map<String, List<float[]>> knownEmbeddings = new ConcurrentHashMap<>();
-
+    private final ExecutorService ttsExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "tts-playback");
+        thread.setDaemon(true);
+        return thread;
+    });
+    public void speak(String text) {
+        ttsExecutor.submit(() -> {
+            try {
+                homeController.realTimeTts.readAloud(text);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+    }
     @FXML
     private void rebuildAllStudents() {
-        if (!modelsReady.get() || detector == null || recognizer == null) { showRecognitionMessage("YuNet and SFace are still loading."); return; }
-        if (!folderTraining.compareAndSet(false, true)) { showRecognitionMessage("Another training operation is already running."); return; }
+        if (!modelsReady.get() || detector == null || recognizer == null) {
+            showRecognitionMessage("YuNet and SFace are still loading.");
+            return;
+        }
+        if (!folderTraining.compareAndSet(false, true)) {
+            showRecognitionMessage("Another training operation is already running.");
+            return;
+        }
         Path trainingRoot = Path.of(System.getProperty("user.home"), "gardeEdAttendanceData");
-        if (!Files.isDirectory(trainingRoot)) { folderTraining.set(false); showRecognitionMessage("Training folder was not found: " + trainingRoot); return; }
+        if (!Files.isDirectory(trainingRoot)) {
+            folderTraining.set(false);
+            showRecognitionMessage("Training folder was not found: " + trainingRoot);
+            return;
+        }
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
         confirmation.setTitle("Rebuild All Face Embeddings");
         confirmation.setHeaderText("Rebuild embeddings for every student?");
@@ -104,7 +141,10 @@ public final class CameraController {
                 The previous embeddings will remain unchanged \
                 if processing fails before database replacement.""");
         Optional<ButtonType> result = confirmation.showAndWait();
-        if (result.isEmpty() || result.get() != ButtonType.OK) { folderTraining.set(false); return; }
+        if (result.isEmpty() || result.get() != ButtonType.OK) {
+            folderTraining.set(false);
+            return;
+        }
         startRebuildAllTask(trainingRoot);
     }
 
@@ -127,7 +167,11 @@ public final class CameraController {
         progressBar.progressProperty().bind(task.progressProperty());
         statusLabel.textProperty().bind(task.messageProperty());
         setEmbeddingControlsDisabled(true);
-        dialog.setOnCloseRequest(event -> { if (task.isRunning()) { task.cancel(true); } });
+        dialog.setOnCloseRequest(event -> {
+            if (task.isRunning()) {
+                task.cancel(true);
+            }
+        });
         task.setOnSucceeded(event -> {
             cleanupTrainingDialog(dialog, progressBar, statusLabel);
             TrainingSummary summary = task.getValue();
@@ -138,7 +182,9 @@ public final class CameraController {
         task.setOnFailed(event -> {
             cleanupTrainingDialog(dialog, progressBar, statusLabel);
             Throwable exception = task.getException();
-            if (exception != null) { exception.printStackTrace(); }
+            if (exception != null) {
+                exception.printStackTrace();
+            }
             showError("Rebuild-all operation failed", exception == null ? "Unknown rebuild error." : rootMessage(exception));
         });
         task.setOnCancelled(event -> {
@@ -146,8 +192,9 @@ public final class CameraController {
             showRecognitionMessage("Rebuild-all operation was cancelled. " + "Existing embeddings were kept.");
         });
         dialog.show();
-        try { worker.submit(task); }
-        catch (RejectedExecutionException exception) {
+        try {
+            worker.submit(task);
+        } catch (RejectedExecutionException exception) {
             cleanupTrainingDialog(dialog, progressBar, statusLabel);
             showError("Unable to start rebuild", "The face-recognition worker " + "is shutting down.");
         }
@@ -163,12 +210,24 @@ public final class CameraController {
     }
 
     private void setEmbeddingControlsDisabled(boolean disabled) {
-        if (rebuildAllButton != null) { rebuildAllButton.setDisable(disabled); }
-        if (addStudent != null) { addStudent.setDisable(disabled); }
-        if (searchBox != null) { searchBox.setDisable(disabled); }
-        if (startCapture != null) { startCapture.setDisable(disabled); }
-        if (cameraList != null) { cameraList.setDisable(disabled); }
-        if (checkBoxGroup != null) { checkBoxGroup.setDisable(disabled); }
+        if (rebuildAllButton != null) {
+            rebuildAllButton.setDisable(disabled);
+        }
+        if (addStudent != null) {
+            addStudent.setDisable(disabled);
+        }
+        if (searchBox != null) {
+            searchBox.setDisable(disabled);
+        }
+        if (startCapture != null) {
+            startCapture.setDisable(disabled);
+        }
+        if (cameraList != null) {
+            cameraList.setDisable(disabled);
+        }
+        if (checkBoxGroup != null) {
+            checkBoxGroup.setDisable(disabled);
+        }
     }
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -240,7 +299,10 @@ public final class CameraController {
             reloadEmbeddings();
             return scanCameras();
         }, worker).whenComplete((devices, error) -> runFx(() -> {
-            if (error != null) { showError("Face system initialization failed", rootMessage(error)); return; }
+            if (error != null) {
+                showError("Face system initialization failed", rootMessage(error));
+                return;
+            }
             configureCameraList(devices);
         }));
     }
@@ -259,7 +321,9 @@ public final class CameraController {
         try (Statement statement = connection().createStatement()) {
             statement.execute(sql);
             statement.execute("CREATE INDEX IF NOT EXISTS idx_face_embedding_ed_no ON FaceEmbedding(ed_no)");
-        } catch (SQLException e) { throw new CompletionException(e); }
+        } catch (SQLException e) {
+            throw new CompletionException(e);
+        }
     }
 
     private void loadModels() {
@@ -271,7 +335,10 @@ public final class CameraController {
                 recognizer = FaceRecognizerSF.create(sface.getAbsolutePath(), "");
                 modelsReady.set(true);
             }
-        } catch (Exception e) { modelsReady.set(false); throw new CompletionException(e); }
+        } catch (Exception e) {
+            modelsReady.set(false);
+            throw new CompletionException(e);
+        }
     }
 
     private void reloadEmbeddings() {
@@ -286,7 +353,9 @@ public final class CameraController {
                 normalize(vector);
                 loaded.computeIfAbsent(rs.getString("ed_no"), k -> new ArrayList<>()).add(vector);
             }
-        } catch (SQLException e) { throw new CompletionException(e); }
+        } catch (SQLException e) {
+            throw new CompletionException(e);
+        }
         knownEmbeddings.clear();
         knownEmbeddings.putAll(loaded);
     }
@@ -306,7 +375,10 @@ public final class CameraController {
     }
 
     private void resetTrainingCaptureUi() {
-        if (!Platform.isFxApplicationThread()) { Platform.runLater(this::resetTrainingCaptureUi); return; }
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(this::resetTrainingCaptureUi);
+            return;
+        }
         resetCaptureLabel(nFront);
         resetCaptureLabel(nDown);
         resetCaptureLabel(nLeft);
@@ -315,34 +387,55 @@ public final class CameraController {
         resetCaptureLabel(ldFront);
         resetCaptureLabel(hFront);
         resetCaptureLabel(gFront);
-        for (Button button : completedCaptureButtons) { if (button != null) { button.setDisable(false); } }
+        for (Button button : completedCaptureButtons) {
+            if (button != null) {
+                button.setDisable(false);
+            }
+        }
         completedCaptureButtons.clear();
         selectedStudent = null;
         imagePath = null;
-        if (searchBox != null) { searchBox.setText(""); }
-        if (scrollAtt != null) { scrollAtt.setVisible(false); }
-        if (glasses != null) { glasses.setDisable(true); }
-        if (hijab != null) { hijab.setDisable(true); }
+        if (searchBox != null) {
+            searchBox.setText("");
+        }
+        if (scrollAtt != null) {
+            scrollAtt.setVisible(false);
+        }
+        if (glasses != null) {
+            glasses.setDisable(true);
+        }
+        if (hijab != null) {
+            hijab.setDisable(true);
+        }
     }
 
     @FXML
     void addNewTraining(ActionEvent event) {
         String text = searchBox.getText();
         Result result = parseSelectedStudent(text);
-        if (result == null) { showRecognitionMessage("Select a valid student first."); return; }
+        if (result == null) {
+            showRecognitionMessage("Select a valid student first.");
+            return;
+        }
         imagePath = Path.of(System.getProperty("user.home"), "gardeEdAttendanceData", result.ed()).toString();
         try {
             Files.createDirectories(Path.of(imagePath));
             selectedStudent = result;
             scrollAtt.setVisible(true);
             showRecognitionMessage("Capture face samples for " + result.ed() + " " + result.name());
-        } catch (IOException e) { showError("Unable to prepare enrollment", e.getMessage()); }
+        } catch (IOException e) {
+            showError("Unable to prepare enrollment", e.getMessage());
+        }
     }
 
     private void resetCaptureLabel(Label label) {
-        if (label == null) { return; }
+        if (label == null) {
+            return;
+        }
         String currentText = label.getText();
-        if (currentText == null || currentText.isBlank()) { return; }
+        if (currentText == null || currentText.isBlank()) {
+            return;
+        }
         label.setText(currentText.replaceFirst("\\s+\\d+$", ""));
     }
 
@@ -360,10 +453,16 @@ public final class CameraController {
             case "gf" -> gFront;
             default -> null;
         };
-        if (label == null || selectedStudent == null) { showRecognitionMessage("Select a student before capturing."); return; }
+        if (label == null || selectedStudent == null) {
+            showRecognitionMessage("Select a student before capturing.");
+            return;
+        }
         Mat frameCopy;
         synchronized (frameLock) {
-            if (cleanFrame.empty() || lastFaceRow == null) { showRecognitionMessage("No usable face detected."); return; }
+            if (cleanFrame.empty() || lastFaceRow == null) {
+                showRecognitionMessage("No usable face detected.");
+                return;
+            }
             frameCopy = cleanFrame.clone();
         }
         source.setDisable(true);
@@ -382,26 +481,45 @@ public final class CameraController {
                     showRecognitionMessage("Sample saved for " + selectedStudent.ed());
                 });
             } catch (Exception e) {
-                runFx(() -> { source.setDisable(false); showRecognitionMessage("Capture rejected: " + rootMessage(e)); });
-            } finally { frameCopy.release(); }
+                runFx(() -> {
+                    source.setDisable(false);
+                    showRecognitionMessage("Capture rejected: " + rootMessage(e));
+                });
+            } finally {
+                frameCopy.release();
+            }
         });
     }
 
     @FXML
     public void goForTraining() {
         Result student = parseSelectedStudent(searchBox.getText());
-        if (student == null) { showRecognitionMessage("Select a student before training."); return; }
+        if (student == null) {
+            showRecognitionMessage("Select a student before training.");
+            return;
+        }
         Path studentFolder = Path.of(System.getProperty("user.home"), "gardeEdAttendanceData", student.ed());
-        if (!Files.isDirectory(studentFolder)) { showRecognitionMessage("Training folder not found for " + student.ed()); return; }
+        if (!Files.isDirectory(studentFolder)) {
+            showRecognitionMessage("Training folder not found for " + student.ed());
+            return;
+        }
         rebuildSelectedStudent(student.ed(), studentFolder);
     }
 
     private void rebuildSelectedStudent(String edNo, Path studentFolder) {
-        if (!modelsReady.get()) { showRecognitionMessage("YuNet and SFace are still loading."); return; }
-        if (!folderTraining.compareAndSet(false, true)) { showRecognitionMessage("Training is already running."); return; }
+        if (!modelsReady.get()) {
+            showRecognitionMessage("YuNet and SFace are still loading.");
+            return;
+        }
+        if (!folderTraining.compareAndSet(false, true)) {
+            showRecognitionMessage("Training is already running.");
+            return;
+        }
         javafx.concurrent.Task<TrainingSummary> task = new javafx.concurrent.Task<>() {
             @Override
-            protected TrainingSummary call() throws Exception { return rebuildOneStudent(edNo, studentFolder, this); }
+            protected TrainingSummary call() throws Exception {
+                return rebuildOneStudent(edNo, studentFolder, this);
+            }
         };
         task.setOnSucceeded(event -> {
             folderTraining.set(false);
@@ -412,12 +530,21 @@ public final class CameraController {
         task.setOnFailed(event -> {
             folderTraining.set(false);
             Throwable error = task.getException();
-            if (error != null) { error.printStackTrace(); }
+            if (error != null) {
+                error.printStackTrace();
+            }
             showError("Student training failed", error == null ? "Unknown error" : rootMessage(error));
         });
-        task.setOnCancelled(event -> { folderTraining.set(false); showRecognitionMessage("Training cancelled for " + edNo); });
-        try { worker.submit(task); }
-        catch (RejectedExecutionException exception) { folderTraining.set(false); showError("Student training failed", "Face worker is shutting down."); }
+        task.setOnCancelled(event -> {
+            folderTraining.set(false);
+            showRecognitionMessage("Training cancelled for " + edNo);
+        });
+        try {
+            worker.submit(task);
+        } catch (RejectedExecutionException exception) {
+            folderTraining.set(false);
+            showError("Student training failed", "Face worker is shutting down.");
+        }
     }
 
     private TrainingSummary rebuildOneStudent(String edNo, Path studentFolder, javafx.concurrent.Task<?> task) throws Exception {
@@ -425,19 +552,30 @@ public final class CameraController {
         try (var paths = Files.walk(studentFolder)) {
             imageFiles = paths.filter(Files::isRegularFile).filter(this::isSupportedTrainingImage).sorted().toList();
         }
-        if (imageFiles.isEmpty()) { throw new IllegalStateException("No training images found for " + edNo); }
+        if (imageFiles.isEmpty()) {
+            throw new IllegalStateException("No training images found for " + edNo);
+        }
         List<PendingEmbedding> generated = new ArrayList<>();
         int rejected = 0;
         for (int index = 0; index < imageFiles.size(); index++) {
-            if (task.isCancelled() || Thread.currentThread().isInterrupted()) { throw new CancellationException("Training cancelled."); }
+            if (task.isCancelled() || Thread.currentThread().isInterrupted()) {
+                throw new CancellationException("Training cancelled.");
+            }
             Path imagePath = imageFiles.get(index);
             Mat loadedImage = Imgcodecs.imread(imagePath.toString(), Imgcodecs.IMREAD_UNCHANGED);
-            if (loadedImage.empty()) { loadedImage.release(); rejected++; continue; }
+            if (loadedImage.empty()) {
+                loadedImage.release();
+                rejected++;
+                continue;
+            }
             Mat bgrImage = null;
             try {
                 bgrImage = ensureBgr(loadedImage);
                 float[] embedding = extractLegacyEmbedding(bgrImage);
-                if (embedding == null) { rejected++; continue; }
+                if (embedding == null) {
+                    rejected++;
+                    continue;
+                }
                 Path relative = studentFolder.relativize(imagePath);
                 String captureMode = relative.getNameCount() > 1 ? relative.getName(0).toString() : "training";
                 generated.add(new PendingEmbedding(edNo, captureMode, embedding));
@@ -445,11 +583,15 @@ public final class CameraController {
                 rejected++;
                 System.err.println("Rejected image: " + imagePath + " because " + exception.getMessage());
             } finally {
-                if (bgrImage != null) { bgrImage.release(); }
+                if (bgrImage != null) {
+                    bgrImage.release();
+                }
                 loadedImage.release();
             }
         }
-        if (generated.isEmpty()) { throw new IllegalStateException("No valid embeddings were generated for " + edNo); }
+        if (generated.isEmpty()) {
+            throw new IllegalStateException("No valid embeddings were generated for " + edNo);
+        }
         replaceStudentEmbeddings(edNo, generated);
         reloadEmbeddings();
         return new TrainingSummary(1, generated.size(), rejected);
@@ -479,24 +621,42 @@ public final class CameraController {
             databaseConnection.commit();
         } catch (Exception exception) {
             databaseConnection.rollback();
-            if (exception instanceof SQLException sql) { throw sql; }
+            if (exception instanceof SQLException sql) {
+                throw sql;
+            }
             throw new SQLException("Unable to replace embeddings for " + edNo, exception);
-        } finally { databaseConnection.setAutoCommit(previousAutoCommit); }
+        } finally {
+            databaseConnection.setAutoCommit(previousAutoCommit);
+        }
     }
 
     private final class FolderTrainingTask extends javafx.concurrent.Task<TrainingSummary> {
         private final Path trainingRoot;
-        private FolderTrainingTask(Path trainingRoot) { this.trainingRoot = trainingRoot; }
+
+        private FolderTrainingTask(Path trainingRoot) {
+            this.trainingRoot = trainingRoot;
+        }
+
         @Override
-        protected TrainingSummary call() throws Exception { return rebuildEmbeddingsFromFolders(trainingRoot, this); }
-        private void reportMessage(String message) { updateMessage(message); }
-        private void reportProgress(long completed, long total) { updateProgress(completed, total); }
+        protected TrainingSummary call() throws Exception {
+            return rebuildEmbeddingsFromFolders(trainingRoot, this);
+        }
+
+        private void reportMessage(String message) {
+            updateMessage(message);
+        }
+
+        private void reportProgress(long completed, long total) {
+            updateProgress(completed, total);
+        }
     }
 
     private TrainingSummary rebuildEmbeddingsFromFolders(Path trainingRoot, FolderTrainingTask task) throws Exception {
         task.reportMessage("Scanning existing training images...");
         List<LegacyImage> trainingImages = discoverLegacyImages(trainingRoot);
-        if (trainingImages.isEmpty()) { throw new IllegalStateException("No JPG, JPEG, PNG or BMP images were found in " + trainingRoot); }
+        if (trainingImages.isEmpty()) {
+            throw new IllegalStateException("No JPG, JPEG, PNG or BMP images were found in " + trainingRoot);
+        }
         List<PendingEmbedding> generatedEmbeddings = new ArrayList<>();
         Set<String> trainedStudents = new HashSet<>();
         int rejectedImages = 0;
@@ -506,12 +666,20 @@ public final class CameraController {
             task.reportMessage("Processing " + item.edNo() + " : " + item.path().getFileName());
             task.reportProgress(index, trainingImages.size());
             Mat loadedImage = Imgcodecs.imread(item.path().toString(), Imgcodecs.IMREAD_UNCHANGED);
-            if (loadedImage.empty()) { loadedImage.release(); rejectedImages++; continue; }
+            if (loadedImage.empty()) {
+                loadedImage.release();
+                rejectedImages++;
+                continue;
+            }
             Mat bgrImage = null;
             try {
                 bgrImage = ensureBgr(loadedImage);
                 float[] embedding = extractLegacyEmbedding(bgrImage);
-                if (embedding == null) { rejectedImages++; System.err.println("No usable face found in: " + item.path()); continue; }
+                if (embedding == null) {
+                    rejectedImages++;
+                    System.err.println("No usable face found in: " + item.path());
+                    continue;
+                }
                 generatedEmbeddings.add(new PendingEmbedding(item.edNo(), item.captureMode(), embedding));
                 trainedStudents.add(item.edNo());
             } catch (Exception exception) {
@@ -519,12 +687,16 @@ public final class CameraController {
                 System.err.println("Rejected training image: " + item.path());
                 exception.printStackTrace();
             } finally {
-                if (bgrImage != null) { bgrImage.release(); }
+                if (bgrImage != null) {
+                    bgrImage.release();
+                }
                 loadedImage.release();
             }
         }
         checkFolderTrainingCancellation(task);
-        if (generatedEmbeddings.isEmpty()) { throw new IllegalStateException("None of the training photographs " + "produced valid SFace embeddings. " + "Existing embeddings were not changed."); }
+        if (generatedEmbeddings.isEmpty()) {
+            throw new IllegalStateException("None of the training photographs " + "produced valid SFace embeddings. " + "Existing embeddings were not changed.");
+        }
         task.reportMessage("Saving " + generatedEmbeddings.size() + " face embeddings...");
         task.reportProgress(trainingImages.size(), trainingImages.size());
         replaceAllEmbeddings(generatedEmbeddings, task);
@@ -561,25 +733,37 @@ public final class CameraController {
     }
 
     private Mat ensureBgr(Mat source) {
-        if (source == null || source.empty()) { throw new IllegalArgumentException("Training image is empty."); }
+        if (source == null || source.empty()) {
+            throw new IllegalArgumentException("Training image is empty.");
+        }
         Mat result = new Mat();
-        if (source.channels() == 3) { source.copyTo(result); }
-        else if (source.channels() == 1) { Imgproc.cvtColor(source, result, Imgproc.COLOR_GRAY2BGR); }
-        else if (source.channels() == 4) { Imgproc.cvtColor(source, result, Imgproc.COLOR_BGRA2BGR); }
-        else { result.release(); throw new IllegalArgumentException("Unsupported image channel count: " + source.channels()); }
+        if (source.channels() == 3) {
+            source.copyTo(result);
+        } else if (source.channels() == 1) {
+            Imgproc.cvtColor(source, result, Imgproc.COLOR_GRAY2BGR);
+        } else if (source.channels() == 4) {
+            Imgproc.cvtColor(source, result, Imgproc.COLOR_BGRA2BGR);
+        } else {
+            result.release();
+            throw new IllegalArgumentException("Unsupported image channel count: " + source.channels());
+        }
         return result;
     }
 
     private float[] extractLegacyEmbedding(Mat bgrImage) {
         float[] directEmbedding = extractEmbedding(bgrImage, true);
-        if (directEmbedding != null) { return directEmbedding; }
+        if (directEmbedding != null) {
+            return directEmbedding;
+        }
         int horizontalPadding = Math.max(24, bgrImage.cols() / 4);
         int verticalPadding = Math.max(24, bgrImage.rows() / 4);
         Mat paddedImage = new Mat();
         try {
             Core.copyMakeBorder(bgrImage, paddedImage, verticalPadding, verticalPadding, horizontalPadding, horizontalPadding, Core.BORDER_REPLICATE);
             return extractEmbedding(paddedImage, true);
-        } finally { paddedImage.release(); }
+        } finally {
+            paddedImage.release();
+        }
     }
 
     private void replaceAllEmbeddings(List<PendingEmbedding> embeddings, FolderTrainingTask task) throws SQLException {
@@ -601,31 +785,47 @@ public final class CameraController {
                     insertStatement.setInt(4, item.embedding().length);
                     insertStatement.addBatch();
                     batchCount++;
-                    if (batchCount % 250 == 0) { insertStatement.executeBatch(); }
+                    if (batchCount % 250 == 0) {
+                        insertStatement.executeBatch();
+                    }
                 }
                 insertStatement.executeBatch();
             }
             databaseConnection.commit();
         } catch (Exception exception) {
             databaseConnection.rollback();
-            if (exception instanceof CancellationException cancellation) { throw cancellation; }
-            if (exception instanceof SQLException sqlException) { throw sqlException; }
+            if (exception instanceof CancellationException cancellation) {
+                throw cancellation;
+            }
+            if (exception instanceof SQLException sqlException) {
+                throw sqlException;
+            }
             throw new SQLException("Unable to replace all face embeddings.", exception);
-        } finally { databaseConnection.setAutoCommit(previousAutoCommit); }
+        } finally {
+            databaseConnection.setAutoCommit(previousAutoCommit);
+        }
     }
 
     private void checkFolderTrainingCancellation(FolderTrainingTask task) {
-        if (task.isCancelled() || Thread.currentThread().isInterrupted()) { throw new CancellationException("Folder training was cancelled."); }
+        if (task.isCancelled() || Thread.currentThread().isInterrupted()) {
+            throw new CancellationException("Folder training was cancelled.");
+        }
     }
 
-    private record LegacyImage(String edNo, String captureMode, Path path) { }
-    private record PendingEmbedding(String edNo, String captureMode, float[] embedding) { }
-    private record TrainingSummary(int students, int embeddings, int rejected) { }
+    private record LegacyImage(String edNo, String captureMode, Path path) {
+    }
+
+    private record PendingEmbedding(String edNo, String captureMode, float[] embedding) {
+    }
+
+    private record TrainingSummary(int students, int embeddings, int rejected) {
+    }
 
     private void saveEnrollmentImage(Mat frame, String mode) throws IOException {
         File dir = new File(imagePath, mode);
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("Cannot create " + dir);
-        if (!Imgcodecs.imwrite(new File(dir, System.nanoTime() + ".jpg").getAbsolutePath(), frame)) throw new IOException("OpenCV could not save enrollment image.");
+        if (!Imgcodecs.imwrite(new File(dir, System.nanoTime() + ".jpg").getAbsolutePath(), frame))
+            throw new IOException("OpenCV could not save enrollment image.");
     }
 
     private void saveEmbedding(String edNo, String mode, float[] vector) throws SQLException {
@@ -655,7 +855,11 @@ public final class CameraController {
             feature.get(0, 0, values);
             normalize(values);
             return values;
-        } finally { detection.close(); aligned.release(); feature.release(); }
+        } finally {
+            detection.close();
+            aligned.release();
+            feature.release();
+        }
     }
 
     private Detection detectBestFace(Mat original, boolean demandSingleFace) {
@@ -676,20 +880,29 @@ public final class CameraController {
             for (int i = 0; i < faces.rows(); i++) {
                 faces.get(i, 0, row);
                 double area = row[2] * row[3];
-                if (area > bestArea) { bestArea = area; best = i; }
+                if (area > bestArea) {
+                    bestArea = area;
+                    best = i;
+                }
             }
             faces.get(best, 0, row);
             double sx = original.cols() / (double) DETECTION_WIDTH;
             double sy = original.rows() / (double) DETECTION_HEIGHT;
             float[] scaled = row.clone();
-            for (int i = 0; i <= 12; i += 2) { scaled[i] *= (float) sx; scaled[i + 1] *= (float) sy; }
+            for (int i = 0; i <= 12; i += 2) {
+                scaled[i] *= (float) sx;
+                scaled[i + 1] *= (float) sy;
+            }
             Mat faceRow = new Mat(1, 15, CvType.CV_32F);
             faceRow.put(0, 0, scaled);
             Rect rect = new Rect(Math.max(0, Math.round(row[0] * (float) sx)), Math.max(0, Math.round(row[1] * (float) sy)), Math.max(1, Math.round(row[2] * (float) sx)), Math.max(1, Math.round(row[3] * (float) sy)));
             rect.width = Math.min(rect.width, original.cols() - rect.x);
             rect.height = Math.min(rect.height, original.rows() - rect.y);
             return new Detection(faceRow, rect, row[14]);
-        } finally { small.release(); faces.release(); }
+        } finally {
+            small.release();
+            faces.release();
+        }
     }
 
     private FaceMatch findBestMatch(float[] query) {
@@ -697,16 +910,27 @@ public final class CameraController {
         double best = -1.0, second = -1.0;
         for (var entry : knownEmbeddings.entrySet()) {
             double identityBest = -1.0;
-            for (float[] candidate : entry.getValue()) { if (candidate.length == query.length) identityBest = Math.max(identityBest, dot(query, candidate)); }
-            if (identityBest > best) { second = best; secondEd = bestEd; best = identityBest; bestEd = entry.getKey(); }
-            else if (identityBest > second) { second = identityBest; secondEd = entry.getKey(); }
+            for (float[] candidate : entry.getValue()) {
+                if (candidate.length == query.length) identityBest = Math.max(identityBest, dot(query, candidate));
+            }
+            if (identityBest > best) {
+                second = best;
+                secondEd = bestEd;
+                best = identityBest;
+                bestEd = entry.getKey();
+            } else if (identityBest > second) {
+                second = identityBest;
+                secondEd = entry.getKey();
+            }
         }
         if (bestEd == null) return null;
         return new FaceMatch(bestEd, best, secondEd, second);
     }
 
     private void requestRecognition() {
-        if (folderTraining.get()) { return; }
+        if (folderTraining.get()) {
+            return;
+        }
         if (!recognitionMode.get() || !modelsReady.get() || knownEmbeddings.isEmpty()) return;
         long now = System.nanoTime();
         if (now - lastRecognitionTime < RECOGNITION_INTERVAL_NS) return;
@@ -714,7 +938,10 @@ public final class CameraController {
         lastRecognitionTime = now;
         Mat copy;
         synchronized (frameLock) {
-            if (cleanFrame.empty()) { processing.set(false); return; }
+            if (cleanFrame.empty()) {
+                processing.set(false);
+                return;
+            }
             copy = cleanFrame.clone();
         }
         try {
@@ -723,16 +950,32 @@ public final class CameraController {
                     float[] query = extractEmbedding(copy, false);
                     FaceMatch match = query == null ? null : findBestMatch(query);
                     runFx(() -> processRecognitionResult(match));
-                } catch (Exception e) { e.printStackTrace(); }
-                finally { copy.release(); processing.set(false); }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                } finally {
+                    copy.release();
+                    processing.set(false);
+                }
             });
-        } catch (RejectedExecutionException e) { copy.release(); processing.set(false); }
+        } catch (RejectedExecutionException e) {
+            copy.release();
+            processing.set(false);
+        }
     }
 
     private void processRecognitionResult(FaceMatch match) {
-        if (match == null || match.bestScore() < similarityThreshold || match.bestScore() - match.secondScore() < scoreMargin) { resetRecognition(); return; }
-        if (Objects.equals(currentCandidate, match.edNo())) { consecutiveMatches++; scoreSum += match.bestScore(); }
-        else { currentCandidate = match.edNo(); consecutiveMatches = 1; scoreSum = match.bestScore(); }
+        if (match == null || match.bestScore() < similarityThreshold || match.bestScore() - match.secondScore() < scoreMargin) {
+            resetRecognition();
+            return;
+        }
+        if (Objects.equals(currentCandidate, match.edNo())) {
+            consecutiveMatches++;
+            scoreSum += match.bestScore();
+        } else {
+            currentCandidate = match.edNo();
+            consecutiveMatches = 1;
+            scoreSum = match.bestScore();
+        }
         if (consecutiveMatches < requiredRecognitionCount) return;
         String accepted = currentCandidate;
         double average = scoreSum / consecutiveMatches;
@@ -754,42 +997,69 @@ public final class CameraController {
     private void processAcceptedStudent(String studentKey, double score) {
         var studentMap = homeController.studentAttendance.mainController.gradedDataLoader.getStudentData();
         var student = studentMap.get(studentKey);
-        if (student == null) { showRecognitionMessage("Recognized enrollment was not found: " + studentKey); return; }
+        if (student == null) {
+            showRecognitionMessage("Recognized enrollment was not found: " + studentKey);
+            return;
+        }
         var attendanceMap = homeController.studentAttendance.attendanceMap;
         if (!attendanceMap.containsKey(studentKey)) {
             String now = LocalTime.now().format(DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH));
             homeController.studentAttendance.updateCheckIn(studentKey, now);
             showRecognitionMessage(studentKey + " " + student.name() + " you are marked as present");
+            speak(studentKey + " " + student.name() + " you are marked as present");
             return;
         }
         var attendance = attendanceMap.get(studentKey);
-        if (attendance == null) { showRecognitionMessage("Attendance information is unavailable for " + studentKey); return; }
-        if (attendance.getCheck_out() != null) { showRecognitionMessage(studentKey + " attendance is already completed."); return; }
+        if (attendance == null) {
+            showRecognitionMessage("Attendance information is unavailable for " + studentKey);
+            return;
+        }
+        if (attendance.getCheck_out() != null) {
+            showRecognitionMessage(studentKey + " attendance is already completed.");
+            speak(studentKey + " attendance is already completed.");
+            return;
+        }
         processCheckout(studentKey, attendance.getCheck_in());
     }
 
     private void processCheckout(String edNo, String checkInText) {
-        if (checkInText == null || checkInText.isBlank()) { showRecognitionMessage("Check-in time is unavailable for " + edNo); return; }
+        if (checkInText == null || checkInText.isBlank()) {
+            showRecognitionMessage("Check-in time is unavailable for " + edNo);
+            return;
+        }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH);
         try {
             LocalTime checkIn = LocalTime.parse(checkInText.trim().toUpperCase(Locale.ENGLISH), formatter);
             Duration duration = Duration.between(checkIn, LocalTime.now());
             if (duration.isNegative()) duration = duration.plusDays(1);
             long minutes = duration.toMinutes();
-            if (minutes < 45) { showRecognitionMessage("Cannot checkout before 45 minutes. Spent " + minutes + " minutes."); return; }
+            if (minutes < 45) {
+                showRecognitionMessage("Cannot checkout before 45 minutes. Spent " + minutes + " minutes.");
+                speak("Cannot checkout before 45 minutes. Spent " + minutes + " minutes.");
+                return;
+            }
             homeController.studentAttendance.updateCheckOut(edNo);
             showRecognitionMessage(edNo + " checkout done");
-        } catch (Exception e) { showRecognitionMessage("Invalid check-in time for " + edNo); }
+            speak(edNo + " checkout done");
+        } catch (Exception e) {
+            showRecognitionMessage("Invalid check-in time for " + edNo);
+        }
     }
 
     private void startCamera(int index) {
         stopCameraOnly();
         VideoCapture opened = new VideoCapture(index, Videoio.CAP_DSHOW);
-        if (!opened.isOpened()) { opened.release(); throw new IllegalStateException("Cannot open camera " + index); }
+        if (!opened.isOpened()) {
+            opened.release();
+            throw new IllegalStateException("Cannot open camera " + index);
+        }
         opened.set(Videoio.CAP_PROP_FRAME_WIDTH, CAMERA_WIDTH);
         opened.set(Videoio.CAP_PROP_FRAME_HEIGHT, CAMERA_HEIGHT);
         opened.set(Videoio.CAP_PROP_FPS, CAMERA_FPS);
-        synchronized (cameraLock) { camera = opened; currentCameraIndex = index; }
+        synchronized (cameraLock) {
+            camera = opened;
+            currentCameraIndex = index;
+        }
         cameraTimer = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "attendance-camera-capture");
             t.setDaemon(true);
@@ -800,16 +1070,25 @@ public final class CameraController {
 
     private void grabFrameSafely() {
         if (disposed.get()) return;
-        try { grabFrame(); }
-        catch (Throwable t) { t.printStackTrace(); scheduleRestart(); }
+        try {
+            grabFrame();
+        } catch (Throwable t) {
+            t.printStackTrace();
+            scheduleRestart();
+        }
     }
 
     private void grabFrame() {
         Mat frame = new Mat();
         try {
             boolean read;
-            synchronized (cameraLock) { read = camera != null && camera.isOpened() && camera.read(frame); }
-            if (!read || frame.empty()) { if (++consecutiveReadFailures >= MAX_READ_FAILURES) scheduleRestart(); return; }
+            synchronized (cameraLock) {
+                read = camera != null && camera.isOpened() && camera.read(frame);
+            }
+            if (!read || frame.empty()) {
+                if (++consecutiveReadFailures >= MAX_READ_FAILURES) scheduleRestart();
+                return;
+            }
             consecutiveReadFailures = 0;
             Core.flip(frame, frame, 1);
             Detection detection = modelsReady.get() ? detectBestFace(frame, false) : null;
@@ -826,11 +1105,16 @@ public final class CameraController {
             updateFacePresence(facePresent);
             if (facePresent) requestRecognition();
             publishFrame(frame, facePresent);
-        } finally { frame.release(); }
+        } finally {
+            frame.release();
+        }
     }
 
     private synchronized void updateFacePresence(boolean present) {
-        if (present) { consecutiveNoFaceFrames = 0; return; }
+        if (present) {
+            consecutiveNoFaceFrames = 0;
+            return;
+        }
         if (++consecutiveNoFaceFrames >= REQUIRED_NO_FACE_FRAMES) {
             acceptedFaceMustLeave = false;
             consecutiveNoFaceFrames = 0;
@@ -843,13 +1127,25 @@ public final class CameraController {
         if (now - lastUiFrameTime < UI_INTERVAL_NS || !uiFramePending.compareAndSet(false, true)) return;
         lastUiFrameTime = now;
         Image image;
-        try { image = matToImage(bgr); }
-        catch (Exception e) { uiFramePending.set(false); return; }
+        try {
+            image = matToImage(bgr);
+        } catch (Exception e) {
+            uiFramePending.set(false);
+            return;
+        }
         runFx(() -> {
             try {
-                if (cameraView != null) { cameraView.setPhoto(image); applyFaceBorder(cameraView, present, true); }
-                if (studentCameraView != null && studentStage != null && studentStage.isShowing()) { studentCameraView.setPhoto(image); applyFaceBorder(studentCameraView, present, false); }
-            } finally { uiFramePending.set(false); }
+                if (cameraView != null) {
+                    cameraView.setPhoto(image);
+                    applyFaceBorder(cameraView, present, true);
+                }
+                if (studentCameraView != null && studentStage != null && studentStage.isShowing()) {
+                    studentCameraView.setPhoto(image);
+                    applyFaceBorder(studentCameraView, present, false);
+                }
+            } finally {
+                uiFramePending.set(false);
+            }
         });
     }
 
@@ -864,23 +1160,34 @@ public final class CameraController {
             WritableImage image = new WritableImage(rgb.cols(), rgb.rows());
             image.getPixelWriter().setPixels(0, 0, rgb.cols(), rgb.rows(), PixelFormat.getByteRgbInstance(), data, 0, rgb.cols() * 3);
             return image;
-        } finally { rgb.release(); resized.release(); }
+        } finally {
+            rgb.release();
+            resized.release();
+        }
     }
 
     private List<CameraDevice> scanCameras() {
         List<CameraDevice> found = new ArrayList<>();
         for (int i = 0; i < MAX_CAMERA_INDEX; i++) {
             VideoCapture test = new VideoCapture(i, Videoio.CAP_DSHOW);
-            try { if (test.isOpened()) found.add(new CameraDevice(i, "Camera " + i)); }
-            finally { test.release(); }
+            try {
+                if (test.isOpened()) found.add(new CameraDevice(i, "Camera " + i));
+            } finally {
+                test.release();
+            }
         }
         return found;
     }
 
     private void configureCameraList(List<CameraDevice> devices) {
         cameraList.setItems(FXCollections.observableArrayList(devices));
-        if (devices.isEmpty()) { showRecognitionMessage("No camera found."); return; }
-        cameraList.valueProperty().addListener((obs, old, value) -> { if (value != null) switchCamera(value.index()); });
+        if (devices.isEmpty()) {
+            showRecognitionMessage("No camera found.");
+            return;
+        }
+        cameraList.valueProperty().addListener((obs, old, value) -> {
+            if (value != null) switchCamera(value.index());
+        });
         cameraList.setDisable(false);
         startCapture.setDisable(false);
         cameraList.getSelectionModel().select(devices.size() > 1 ? 1 : 0);
@@ -890,9 +1197,14 @@ public final class CameraController {
         if (!cameraSwitching.compareAndSet(false, true) || disposed.get()) return;
         cameraList.setDisable(true);
         worker.submit(() -> {
-            try { startCamera(index); }
-            catch (Exception e) { runFx(() -> showError("Unable to start camera", rootMessage(e))); }
-            finally { cameraSwitching.set(false); runFx(() -> cameraList.setDisable(false)); }
+            try {
+                startCamera(index);
+            } catch (Exception e) {
+                runFx(() -> showError("Unable to start camera", rootMessage(e)));
+            } finally {
+                cameraSwitching.set(false);
+                runFx(() -> cameraList.setDisable(false));
+            }
         });
     }
 
@@ -902,9 +1214,13 @@ public final class CameraController {
             try {
                 Thread.sleep(1000);
                 if (!disposed.get()) startCamera(currentCameraIndex);
-            } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
-            catch (Exception e) { e.printStackTrace(); }
-            finally { restartingCamera.set(false); }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                e.printStackTrace();
+            } finally {
+                restartingCamera.set(false);
+            }
         });
     }
 
@@ -921,11 +1237,17 @@ public final class CameraController {
         cameraTimer = null;
         if (timer != null) timer.shutdownNow();
         VideoCapture old;
-        synchronized (cameraLock) { old = camera; camera = null; }
+        synchronized (cameraLock) {
+            old = camera;
+            camera = null;
+        }
         if (old != null) old.release();
         synchronized (frameLock) {
             cleanFrame.release();
-            if (lastFaceRow != null) { lastFaceRow.release(); lastFaceRow = null; }
+            if (lastFaceRow != null) {
+                lastFaceRow.release();
+                lastFaceRow = null;
+            }
         }
         processing.set(false);
         resetRecognitionSession();
@@ -936,8 +1258,12 @@ public final class CameraController {
         stopCameraOnly();
         worker.shutdownNow();
         synchronized (modelLock) {
-            if (detector != null) { detector = null; }
-            if (recognizer != null) { recognizer = null; }
+            if (detector != null) {
+                detector = null;
+            }
+            if (recognizer != null) {
+                recognizer = null;
+            }
         }
         cleanFrame.release();
         if (studentStage != null) studentStage.close();
@@ -945,7 +1271,10 @@ public final class CameraController {
 
     @FXML
     private void openStudentDisplay() {
-        if (studentStage != null && studentStage.isShowing()) { studentStage.toFront(); return; }
+        if (studentStage != null && studentStage.isShowing()) {
+            studentStage.toFront();
+            return;
+        }
         studentCameraView = new PhotoView();
         studentCameraView.setEditable(false);
         studentCameraView.setMinSize(512, 512);
@@ -967,7 +1296,11 @@ public final class CameraController {
         studentStage = new Stage();
         studentStage.setTitle("Student Display");
         studentStage.setScene(scene);
-        studentStage.setOnHidden(e -> { studentCameraView = null; studentMessage = null; studentStage = null; });
+        studentStage.setOnHidden(e -> {
+            studentCameraView = null;
+            studentMessage = null;
+            studentStage = null;
+        });
         studentStage.show();
     }
 
@@ -1011,7 +1344,8 @@ public final class CameraController {
                 if (old >= 0.0 && old <= 1.0) similarityThreshold = old;
                 requiredRecognitionCount = Math.max(1, rs.getInt(2));
             }
-        } catch (Exception ignored) { }
+        } catch (Exception ignored) {
+        }
     }
 
     private void saveCameraSettings() {
@@ -1019,7 +1353,9 @@ public final class CameraController {
             st.setDouble(1, similarityThreshold);
             st.setInt(2, requiredRecognitionCount);
             st.executeUpdate();
-        } catch (SQLException e) { showError("Could not save settings", e.getMessage()); }
+        } catch (SQLException e) {
+            showError("Could not save settings", e.getMessage());
+        }
     }
 
     private void initializeStudentSearch() {
@@ -1034,7 +1370,11 @@ public final class CameraController {
         FontIcon clear = new FontIcon("mdal-close");
         searchBox.setGraphic(search);
         searchBox.textProperty().addListener((o, a, b) -> searchBox.setGraphic(b == null || b.isBlank() ? search : clear));
-        clear.setOnMouseClicked(e -> { searchBox.setText(""); selectedStudent = null; scrollAtt.setVisible(false); });
+        clear.setOnMouseClicked(e -> {
+            searchBox.setText("");
+            selectedStudent = null;
+            scrollAtt.setVisible(false);
+        });
     }
 
     private void initializeGraphics() {
@@ -1044,7 +1384,8 @@ public final class CameraController {
     }
 
     @FXML
-    void play(ActionEvent event) { }
+    void play(ActionEvent event) {
+    }
 
     private void applyFaceBorder(PhotoView view, boolean detected, boolean main) {
         Boolean previous = main ? mainViewFaceState : studentViewFaceState;
@@ -1064,7 +1405,11 @@ public final class CameraController {
         return mainController.gradedDataLoader.getStudentData().containsKey(ed) ? new Result(ed, name) : null;
     }
 
-    private void resetRecognition() { currentCandidate = null; consecutiveMatches = 0; scoreSum = 0.0; }
+    private void resetRecognition() {
+        currentCandidate = null;
+        consecutiveMatches = 0;
+        scoreSum = 0.0;
+    }
 
     private synchronized void resetRecognitionSession() {
         resetRecognition();
@@ -1089,7 +1434,9 @@ public final class CameraController {
     }
 
     private void runFx(Runnable action) {
-        if (!disposed.get()) Platform.runLater(() -> { if (!disposed.get()) action.run(); });
+        if (!disposed.get()) Platform.runLater(() -> {
+            if (!disposed.get()) action.run();
+        });
     }
 
     private static String rootMessage(Throwable t) {
@@ -1101,15 +1448,21 @@ public final class CameraController {
         String s = label.getText();
         int p = s.lastIndexOf(' ');
         if (p < 0) return 0;
-        try { return Integer.parseInt(s.substring(p + 1)); }
-        catch (NumberFormatException e) { return 0; }
+        try {
+            return Integer.parseInt(s.substring(p + 1));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private static String baseLabel(Label label) {
         String s = label.getText();
         int p = s.lastIndexOf(' ');
-        if (p > 0) try { Integer.parseInt(s.substring(p + 1)); return s.substring(0, p); }
-        catch (NumberFormatException ignored) { }
+        if (p > 0) try {
+            Integer.parseInt(s.substring(p + 1));
+            return s.substring(0, p);
+        } catch (NumberFormatException ignored) {
+        }
         return s;
     }
 
@@ -1139,17 +1492,23 @@ public final class CameraController {
         return v;
     }
 
-    private record Result(String ed, String name) { }
+    private record Result(String ed, String name) {
+    }
 
     private record CameraDevice(int index, String name) {
         @Override
-        public String toString() { return name; }
+        public String toString() {
+            return name;
+        }
     }
 
-    private record FaceMatch(String edNo, double bestScore, String secondEdNo, double secondScore) { }
+    private record FaceMatch(String edNo, double bestScore, String secondEdNo, double secondScore) {
+    }
 
     private record Detection(Mat originalScaleFaceRow, Rect rect, float score) implements AutoCloseable {
         @Override
-        public void close() { originalScaleFaceRow.release(); }
+        public void close() {
+            originalScaleFaceRow.release();
+        }
     }
 }

@@ -1,0 +1,6 @@
+
+.search-field .text-field {
+    -fx-padding: 5px;
+    -fx-min-height: 40px;
+}
+
