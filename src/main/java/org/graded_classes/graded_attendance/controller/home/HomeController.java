@@ -16,6 +16,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -166,10 +167,10 @@ public class HomeController implements Initializable {
 
     @FXML
     public void onButtonPressed() {
-        BorderPane dialog;
+        VBox dialog;
         try {
-            FXMLLoader fxmlLoader = new FXMLLoader(loadURL("fxml/time_table_classes.fxml"));
-            var time = new TimeTableClass(this);
+            FXMLLoader fxmlLoader = new FXMLLoader(loadURL("fxml/daily-attendance.fxml"));
+            var time = new DailyAttendanceController(mainController);
             fxmlLoader.setControllerFactory(c -> time);
             dialog = fxmlLoader.load();
 

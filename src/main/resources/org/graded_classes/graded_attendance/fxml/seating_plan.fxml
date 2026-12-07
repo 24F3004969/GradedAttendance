@@ -9,9 +9,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.leaderboard.SeatingPlan">
+<StackPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.leaderboard.SeatingPlan" stylesheets="@../css/leaderboard/siting.css">
    <children>
-      <VBox alignment="TOP_CENTER" style="-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0.12, -1.0, 2.0); -fx-background-color: #fafafa; -fx-background-radius: 10;">
+      <VBox alignment="TOP_CENTER" style="-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0.12, -1.0, 2.0); -fx-background-color:  -color-bg-default;-fx-background-radius: 10;">
          <children>
             <Label text="Seating Plan">
                <font>
@@ -25,63 +25,98 @@
                <children>
                   <VBox fx:id="timing" alignment="TOP_CENTER" spacing="7.0">
                      <children>
-                        <HBox alignment="CENTER" minHeight="46.0" minWidth="120.0" style="-fx-background-color: #cdd5e2; -fx-background-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5;">
+                        <HBox alignment="CENTER"
+                              minHeight="46.0"
+                              minWidth="120.0"
+                              style="-fx-background-color: -color-bg-subtle;
+                     -fx-background-radius: 5px;
+                     -fx-border-color: -color-border-default;
+                     -fx-border-radius: 5px;">
                            <children>
-                              <Label text="Timing">
+                              <Label text="Timing" style="-fx-text-fill: -color-fg-default;">
                                  <font>
-                                    <Font name="System Bold" size="16.0" />
+                                    <Font name="System Bold" size="16.0"/>
                                  </font>
                               </Label>
                            </children>
                         </HBox>
                      </children>
                   </VBox>
+
                   <VBox fx:id="grade" alignment="TOP_CENTER" spacing="7.0">
                      <children>
-                        <HBox alignment="CENTER" minHeight="46.0" minWidth="120.0" style="-fx-background-color: #cdd5e2; -fx-background-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5;">
+                        <HBox alignment="CENTER"
+                              minHeight="46.0"
+                              minWidth="120.0"
+                              style="-fx-background-color: -color-bg-subtle;
+                     -fx-background-radius: 5px;
+                     -fx-border-color: -color-border-default;
+                     -fx-border-radius: 5px;">
                            <children>
-                              <Label text="Class">
+                              <Label text="Class" style="-fx-text-fill: -color-fg-default;">
                                  <font>
-                                    <Font name="System Bold" size="16.0" />
+                                    <Font name="System Bold" size="16.0"/>
                                  </font>
                               </Label>
                            </children>
                         </HBox>
                      </children>
                   </VBox>
+
                   <VBox fx:id="room_no" alignment="TOP_CENTER" spacing="7.0">
                      <children>
-                        <HBox alignment="CENTER" minHeight="46.0" minWidth="120.0" style="-fx-background-color: #cdd5e2; -fx-background-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5;">
+                        <HBox alignment="CENTER"
+                              minHeight="46.0"
+                              minWidth="120.0"
+                              style="-fx-background-color: -color-bg-subtle;
+                     -fx-background-radius: 5px;
+                     -fx-border-color: -color-border-default;
+                     -fx-border-radius: 5px;">
                            <children>
-                              <Label text="Room No.">
+                              <Label text="Room No." style="-fx-text-fill: -color-fg-default;">
                                  <font>
-                                    <Font name="System Bold" size="16.0" />
+                                    <Font name="System Bold" size="16.0"/>
                                  </font>
                               </Label>
                            </children>
                         </HBox>
                      </children>
                   </VBox>
+
                   <VBox fx:id="subject" alignment="TOP_CENTER" spacing="7.0">
                      <children>
-                        <HBox alignment="CENTER" minHeight="46.0" minWidth="120.0" style="-fx-background-color: #cdd5e2; -fx-background-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5;">
+                        <HBox alignment="CENTER"
+                              minHeight="46.0"
+                              minWidth="120.0"
+                              style="-fx-background-color: -color-bg-subtle;
+                     -fx-background-radius: 5px;
+                     -fx-border-color: -color-border-default;
+                     -fx-border-radius: 5px;">
                            <children>
-                              <Label text="Subject">
+                              <Label text="Subject" style="-fx-text-fill: -color-fg-default;">
                                  <font>
-                                    <Font name="System Bold" size="16.0" />
+                                    <Font name="System Bold" size="16.0"/>
                                  </font>
                               </Label>
                            </children>
                         </HBox>
                      </children>
                   </VBox>
+
                   <VBox fx:id="teacherView" alignment="TOP_CENTER" spacing="7.0">
                      <children>
-                        <HBox fx:id="teacher" alignment="CENTER" minHeight="46.0" minWidth="120.0" style="-fx-background-color: #cdd5e2; -fx-background-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5;">
+                        <HBox fx:id="teacher"
+                              alignment="CENTER"
+                              minHeight="46.0"
+                              minWidth="120.0"
+                              style="-fx-background-color: -color-bg-subtle;
+                     -fx-background-radius: 5px;
+                     -fx-border-color: -color-border-default;
+                     -fx-border-radius: 5px;">
                            <children>
-                              <Label text="Teacher">
+                              <Label text="Teacher" style="-fx-text-fill: -color-fg-default;">
                                  <font>
-                                    <Font name="System Bold" size="16.0" />
+                                    <Font name="System Bold" size="16.0"/>
                                  </font>
                               </Label>
                            </children>

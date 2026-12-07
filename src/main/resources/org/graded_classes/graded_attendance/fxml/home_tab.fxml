@@ -20,7 +20,7 @@
                <children>
                   <HBox alignment="CENTER" HBox.hgrow="ALWAYS">
                      <children>
-                        <SVGImageView fx:id="logo" fitWidth="300"/>
+                        <SVGImageView fx:id="logo" fitWidth="300" />
                      </children>
                   </HBox>
                </children>
@@ -146,11 +146,7 @@
             </Button>
             <Button maxHeight="60.0" maxWidth="60.0" minHeight="60.0" minWidth="60.0" mnemonicParsing="false" onAction="#onButtonPressed">
                <graphic>
-                  <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@../icons/time_table.png" />
-                     </image>
-                  </ImageView>
+                  <FontIcon style="-fx-icon-code: mdi2b-book-search; -fx-icon-size: 24;" />
                </graphic>
             </Button>
             <Button maxHeight="60.0" maxWidth="60.0" minHeight="60.0" minWidth="60.0" mnemonicParsing="false" onAction="#onButtonPressedNewStudent">

@@ -1,29 +1,451 @@
+/* =========================================================
+   TEXT FIELD
+   AtlantaFX-compatible
+   ========================================================= */
 
 .text-field {
-    -fx-background-radius: 50;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+
+    -fx-padding: 7px 14px;
+
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 50px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 50px;
+
+    -fx-text-fill: -color-fg-default;
+    -fx-prompt-text-fill: -color-fg-muted;
+
+    -fx-font-size: 13px;
 }
+
+.text-field:hover {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-muted;
+}
+
+.text-field:focused {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-emphasis;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            -color-accent-muted,
+            7,
+            0.1,
+            0,
+            0
+    );
+}
+
+
+/* =========================================================
+   GENERAL LIST VIEW
+   ========================================================= */
 
 .list-view {
+    -fx-padding: 5px;
+
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+.list-view:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+}
+
+
+/* =========================================================
+   GENERAL LIST CELLS
+   ========================================================= */
+
+.list-view .list-cell {
+    -fx-padding: 8px 10px;
+
+    -fx-background-color: transparent;
+    -fx-background-insets: 2px 0;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: transparent;
+    -fx-border-insets: 2px 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 13px;
+}
+
+.list-view .list-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.list-view .list-cell:hover:filled {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent;
+}
+
+.list-view .list-cell:selected:filled {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-muted;
+    -fx-text-fill: -color-fg-default;
+}
+
+.list-view .list-cell:selected:focused:filled {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-default;
+}
+
+
+/* =========================================================
+   MESSAGE BOX
+   FXML: fx:id="message_box"
+   ========================================================= */
+
+#message_box {
+    -fx-background-color: -color-bg-default;
+
+    -fx-border-color:
+            transparent
+            transparent
+            transparent
+            -color-border-default;
+
+    -fx-border-style: solid;
+    -fx-border-width: 0 0 0 1px;
+}
+
+
+/* =========================================================
+   MESSAGE HEADING
+   FXML: fx:id="message_heading"
+   ========================================================= */
+
+#message_heading {
+    -fx-background-color: -color-bg-default;
+
+    -fx-border-color:
+            transparent
+            transparent
+            -color-border-default
+            transparent;
+
+    -fx-border-style: solid;
+    -fx-border-width: 0 0 1px 0;
+}
+
+
+/* =========================================================
+   MESSAGE LIST VIEW
+   FXML: fx:id="message_list_view"
+   ========================================================= */
+
+#message_list_view {
+    /*
+     * The avatar is approximately 64px high in the screenshot.
+     * An 88px row provides proper vertical spacing.
+     */
+    -fx-fixed-cell-size: 88px;
+
+    -fx-padding: 4px 0;
+
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+}
+
+#message_list_view:focused {
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+}
+
+
+/* =========================================================
+   MESSAGE LIST CELLS
+   ========================================================= */
+
+#message_list_view .list-cell {
+    -fx-min-height: 88px;
+    -fx-pref-height: 88px;
+    -fx-max-height: 88px;
+
+    -fx-padding: 8px 14px 8px 20px;
+
+    -fx-background-color: transparent;
+    -fx-background-insets: 3px 0;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: transparent;
+    -fx-border-insets: 3px 0;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+
+    -fx-text-fill: -color-fg-default;
+}
+
+#message_list_view .list-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+#message_list_view .list-cell:hover:filled {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent;
+}
+
+/* AtlantaFX selected state */
+#message_list_view .list-cell:selected:filled {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-muted;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Focused selected state */
+#message_list_view .list-cell:selected:focused:filled {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-default;
+}
+
+
+/* =========================================================
+   MESSAGE CELL CONTENT
+   Apply to the root HBox inside the custom ListCell
+   ========================================================= */
+
+.message-cell-content {
+    -fx-alignment: center-left;
+    -fx-spacing: 26px;
+    -fx-padding: 0;
+
     -fx-background-color: transparent;
 }
 
-#message-box {
-    -fx-background-color: white;
+
+/* =========================================================
+   NUMBER / AVATAR
+   ========================================================= */
+
+.message-avatar {
+    -fx-min-width: 64px;
+    -fx-pref-width: 64px;
+    -fx-max-width: 64px;
+
+    -fx-min-height: 64px;
+    -fx-pref-height: 64px;
+    -fx-max-height: 64px;
+
+    -fx-alignment: center;
+
+    -fx-background-color: -color-accent-emphasis;
+    -fx-background-insets: 0;
+    -fx-background-radius: 50%;
+
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-radius: 50%;
+
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-font-size: 27px;
+    -fx-font-weight: bold;
+
+    -fx-padding: 0;
 }
-#message_box{
-    -fx-border-color: rgba(0, 0, 0, 0.2);
-    -fx-border-style: hidden hidden hidden solid;
+
+/*
+ * Use white because some AtlantaFX accent themes expose a
+ * foreground variable that is not ideal over a blue avatar.
+ */
+.message-avatar {
+    -fx-text-fill: white;
 }
-#message_list_view{
+
+
+/* =========================================================
+   MESSAGE TEXT CONTAINER
+   ========================================================= */
+
+.message-text-container {
+    -fx-min-width: 0;
+    -fx-max-width: Infinity;
+
+    -fx-alignment: center-left;
+    -fx-spacing: 5px;
+    -fx-padding: 0;
+}
+
+
+/* =========================================================
+   MESSAGE NAME
+   ========================================================= */
+
+.message-name {
+    -fx-text-fill: -color-fg-default;
+
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+
+    -fx-alignment: center-left;
+    -fx-padding: 0;
+}
+
+
+/* =========================================================
+   MESSAGE PREVIEW
+   ========================================================= */
+
+.message-preview {
+    -fx-text-fill: -color-fg-muted;
+
+    -fx-font-size: 16px;
+    -fx-font-weight: normal;
+
+    -fx-alignment: center-left;
+    -fx-padding: 0;
+}
+
+
+/* =========================================================
+   MESSAGE TIME
+   ========================================================= */
+
+.message-time {
+    -fx-min-width: 82px;
+    -fx-pref-width: 82px;
+    -fx-max-width: 82px;
+
+    -fx-alignment: top-right;
+
+    -fx-text-fill: -color-fg-default;
+
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+
+    -fx-padding: 2px 4px 0 0;
+}
+
+
+/* =========================================================
+   SELECTED MESSAGE CONTENT
+   ========================================================= */
+
+#message_list_view .list-cell:selected .message-name,
+#message_list_view .list-cell:selected .message-time {
+    -fx-text-fill: -color-fg-default;
+}
+
+#message_list_view .list-cell:selected .message-preview {
+    -fx-text-fill: -color-fg-muted;
+}
+
+#message_list_view .list-cell:selected .message-avatar {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: white;
+}
+
+
+/* =========================================================
+   MESSAGE LIST SCROLLBAR
+   ========================================================= */
+
+#message_list_view .scroll-bar:vertical {
+    -fx-min-width: 9px;
+    -fx-pref-width: 9px;
+    -fx-max-width: 9px;
+
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+#message_list_view .scroll-bar:horizontal {
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+#message_list_view .scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+#message_list_view .scroll-bar .track-background {
     -fx-background-color: transparent;
 }
-#message_list_view .list-cell{
+
+#message_list_view .scroll-bar .thumb {
+    -fx-background-color: -color-border-default;
+    -fx-background-insets: 2px;
+    -fx-background-radius: 6px;
+}
+
+#message_list_view .scroll-bar .thumb:hover {
+    -fx-background-color: -color-fg-subtle;
+}
+
+#message_list_view .scroll-bar .thumb:pressed {
+    -fx-background-color: -color-fg-muted;
+}
+
+#message_list_view .scroll-bar .increment-button,
+#message_list_view .scroll-bar .decrement-button {
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+#message_list_view .scroll-bar .increment-arrow,
+#message_list_view .scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+
+/* =========================================================
+   LIST PLACEHOLDER
+   ========================================================= */
+
+#message_list_view .placeholder {
     -fx-background-color: transparent;
 }
-#message_heading{
-    -fx-background-color: white;
+
+#message_list_view .placeholder .label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 13px;
 }
-.list-view .list-cell {
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
+
+
+/* =========================================================
+   DISABLED STATES
+   ========================================================= */
+
+.text-field:disabled,
+.list-view:disabled,
+#message_list_view:disabled {
+    -fx-opacity: 0.55;
 }

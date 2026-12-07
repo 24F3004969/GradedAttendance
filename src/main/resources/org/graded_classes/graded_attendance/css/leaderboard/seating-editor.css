@@ -1,0 +1,172 @@
+.timetable-editor {
+    -fx-background-color: -color-bg-default;
+    -fx-font-family: "Segoe UI";
+}
+
+.page-header {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.page-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.editor-card,
+.table-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 10px;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-padding: 18px;
+}
+
+.section-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.text-field,
+.combo-box {
+    -fx-min-height: 38px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+}
+
+.day-selector {
+    -fx-min-height: 36px;
+}
+
+.button {
+    -fx-min-height: 36px;
+    -fx-background-radius: 6px;
+    -fx-border-radius: 6px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 7px 16px;
+}
+
+.primary-button {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.primary-button:hover {
+    -fx-background-color: derive(-color-accent-emphasis, -8%);
+}
+
+.secondary-button {
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-default;
+    -fx-border-color: -color-border-default;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+}
+
+.danger-button {
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
+    -fx-border-color: -color-danger-muted;
+}
+
+.danger-button:hover {
+    -fx-background-color: -color-danger-muted;
+}
+
+.danger-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.table-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 7px 7px 0 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent -color-border-default -color-border-default transparent;
+    -fx-padding: 7px 5px;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+}
+
+.table-row-cell {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1px 0;
+    -fx-cell-size: 43px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -color-accent-muted;
+}
+
+.table-cell {
+    -fx-text-fill: -color-fg-default;
+    -fx-alignment: center;
+    -fx-border-color: transparent;
+    -fx-font-size: 13px;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: -color-fg-default;
+}
+
+.table-view .placeholder .label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 14px;
+}
+
+.status-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.status-label.success {
+    -fx-text-fill: -color-success-fg;
+}
+
+.status-label.error {
+    -fx-text-fill: -color-danger-fg;
+}

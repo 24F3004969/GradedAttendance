@@ -21,10 +21,11 @@ public class LayoutAnimatorTimer implements Initializable {
 
     String name;
     double l_duration, f_duration;
-
-    public LayoutAnimatorTimer(String name, double l_duration, double f_duration) {
-        this.l_duration = l_duration;
-        this.f_duration = f_duration;
+    LeaderboardLoader lb_loader;
+    public LayoutAnimatorTimer(String name, LeaderboardLoader lb_loader) {
+        this.lb_loader=lb_loader;
+        l_duration =  lb_loader.defaultAnimationDuration.get(name).layoutDuration;
+        f_duration =  lb_loader.defaultAnimationDuration.get(name).getFadeTime();
         this.name = name;
     }
 
@@ -36,12 +37,12 @@ public class LayoutAnimatorTimer implements Initializable {
         layout_duration.getValueFactory().setValue(l_duration);
         fade_duration.getValueFactory().setValue(f_duration);
         layout_duration.getEditor().textProperty().addListener((observable, oldValue, newValue) -> {
-           // var am=defaultAnimationDuration.get(name);
-           // am.setLayoutDuration(Double.parseDouble(newValue));
+            var am=lb_loader.defaultAnimationDuration.get(name);
+            am.setLayoutDuration(Double.parseDouble(newValue));
         });
         fade_duration.getEditor().textProperty().addListener((observable, oldValue, newValue) -> {
-            //var am=defaultAnimationDuration.get(name);
-            //am.setFadeTime(Double.parseDouble(newValue));
+            var am=lb_loader.defaultAnimationDuration.get(name);
+            am.setFadeTime(Double.parseDouble(newValue));
         });
 
     }

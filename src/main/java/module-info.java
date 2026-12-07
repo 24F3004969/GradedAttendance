@@ -37,6 +37,9 @@ module org.graded_classes.graded_attendance {
     requires org.kordamp.ikonli.feather;
     requires atlantafx.spins;
     requires com.dlsc.atlantafx.themes;
+    requires kotlin.stdlib;
+    requires java.prefs;
+
 
     opens org.graded_classes.graded_attendance.controller.leaderboard to javafx.fxml, javafx.graphics, org.xerial.sqlitejdbc, java.sql;
 

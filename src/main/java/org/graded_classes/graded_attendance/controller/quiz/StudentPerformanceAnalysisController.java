@@ -1,5 +1,6 @@
 package org.graded_classes.graded_attendance.controller.quiz;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -10,16 +11,25 @@ import javafx.scene.Node;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
+import org.graded_classes.graded_attendance.Main;
 import org.graded_classes.graded_attendance.controller.home.MainController;
 import org.graded_classes.graded_attendance.controller.quiz.model.*;
+import org.graded_classes.graded_attendance.data.Student;
 
+import java.io.File;
 import java.net.URL;
 import java.sql.*;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class StudentPerformanceAnalysisController implements Initializable {
+    private Runnable onReportSaved;
 
+    public VBox analysisRoot;
+    public VBox analysisContent;
+    public ScrollPane analysisScrollPane;
     @FXML
     private Label initialLabel;
     @FXML
@@ -82,10 +92,16 @@ public class StudentPerformanceAnalysisController implements Initializable {
     private String selectedEdNo;
     MainController mainController;
     String subject;
+    ExamReport examReport;
+    private File outputFolder;
+    private Runnable onReportSkipped;
+    private Consumer<Throwable> onReportFailed;
+    private boolean automaticReportGeneration;
 
-    public StudentPerformanceAnalysisController(MainController mainController, String subject) {
+    public StudentPerformanceAnalysisController(MainController mainController, String subject, ExamReport examReport) {
         this.mainController = mainController;
         this.subject = subject;
+        this.examReport = examReport;
     }
 
     /*
@@ -175,11 +191,52 @@ public class StudentPerformanceAnalysisController implements Initializable {
         };
         task.setOnSucceeded(event -> {
             StudentAnalysisData result = task.getValue();
+
             if (!Objects.equals(selectedEdNo, edNo)) {
                 return;
             }
+
             displayAnalysis(result);
             refreshButton.setDisable(false);
+
+            Platform.runLater(() -> {
+                analysisRoot.applyCss();
+                analysisRoot.layout();
+
+                PauseTransition renderDelay =
+                        new PauseTransition(Duration.seconds(1));
+
+                renderDelay.setOnFinished(delayEvent -> {
+                    analysisRoot.applyCss();
+                    analysisContent.applyCss();
+
+                    topicBarChart.applyCss();
+                    answerPieChart.applyCss();
+                    examTrendChart.applyCss();
+
+                    topicBarChart.layout();
+                    answerPieChart.layout();
+                    examTrendChart.layout();
+
+                    analysisContent.layout();
+                    analysisRoot.layout();
+
+                    String fileName = createReportFileName(edNo, subject);
+
+                    examReport.savePaneAsPdf(
+                            analysisRoot,
+                            analysisContent,
+                            analysisScrollPane,
+                            fileName
+                    );
+
+                    if (onReportSaved != null) {
+                        Platform.runLater(onReportSaved);
+                    }
+                });
+
+                renderDelay.play();
+            });
         });
         task.setOnFailed(event -> {
             refreshButton.setDisable(false);
@@ -579,5 +636,39 @@ public class StudentPerformanceAnalysisController implements Initializable {
                 getStyleClass().add("remark-weak");
             }
         }
+    }
+
+    public void setOutputFolder(File outputFolder) {
+        this.outputFolder = outputFolder;
+        this.automaticReportGeneration = true;
+    }
+
+    public void setOnReportSaved(Runnable callback) {
+        this.onReportSaved = callback;
+        this.automaticReportGeneration = true;
+    }
+
+    public void setOnReportSkipped(Runnable callback) {
+        this.onReportSkipped = callback;
+        this.automaticReportGeneration = true;
+    }
+
+    public void setOnReportFailed(
+            Consumer<Throwable> callback
+    ) {
+        this.onReportFailed = callback;
+        this.automaticReportGeneration = true;
+    }
+
+    private String createReportFileName(String edNo, String subject) {
+        Student student = mainController.gradedDataLoader.getStudentData().get(edNo);
+        String safeEdNo = edNo.replaceAll("[^a-zA-Z0-9._-]", "_");
+        String safeSubject = subject.replaceAll("[^a-zA-Z0-9._-]", "_");
+
+        return Main.getRootPath() + "\\jhf543trfht\\" + "StudentAnalysis_"
+                + safeEdNo + "_" + student.name() + "_" + student._class()
+                + "_"
+                + safeSubject
+                + ".pdf";
     }
 }

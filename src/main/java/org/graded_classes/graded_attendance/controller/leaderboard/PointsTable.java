@@ -7,6 +7,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
@@ -16,6 +17,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.graded_classes.graded_attendance.R;
 import org.graded_classes.graded_attendance.controller.home.MainController;
+import org.graded_classes.graded_attendance.controller.home.SeatingPlanEditController;
 
 import java.net.URL;
 import java.sql.SQLException;
@@ -32,7 +34,7 @@ public class PointsTable implements Initializable {
     @FXML
     private MenuButton filterMenu;
     StudentDataLoader studentDataLoader;
- /*   ArrayList<CustomView> l1customView, l2customView;*/
+    /*   ArrayList<CustomView> l1customView, l2customView;*/
     ArrayList<String> sqlQueries = new ArrayList<>();
     ObservableList<Map<String, Object>> items = FXCollections.observableArrayList();
     Stage stage2 = new Stage();
@@ -45,8 +47,6 @@ public class PointsTable implements Initializable {
         this.studentDataLoader = studentDataLoader;
         this.l1 = l1;
         this.l2 = l2;
-      /*  l1customView = l1.customViews;*/
-        /*l2customView = l2.customViews;*/
         this.mainController = mainController;
     }
 
@@ -57,13 +57,6 @@ public class PointsTable implements Initializable {
         lb_loader = new LeaderboardLoader(mainController);
         loadedVal = lb_loader.load((StackPane) mainController.gradedFxmlLoader.createView(R.leaderboard1, l1),
                 (StackPane) mainController.gradedFxmlLoader.createView(R.seating_plan, l2));
-
-      /*  mainController.getStage().getScene().setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.P) {
-                launchLeaderBoard();
-            }
-
-        });*/
         name_column.setCellValueFactory(map -> getValues(map, "Name"));
         name_column.setCellFactory(TextFieldTableCell.forTableColumn());
         ed_column.setCellValueFactory(map -> getValues(map, "ED No."));
@@ -118,16 +111,6 @@ public class PointsTable implements Initializable {
         String object = "";
         StudentScore studentScore = studentDataLoader.getStudentLinkedHashMap().get(listKey);
         switch (key) {
-           /* case "Name" -> {
-                object = event.getNewValue();
-                studentScore.setName(object);
-                update("Name", object, listKey);
-            }
-            case "Class" -> {
-                object = event.getNewValue();
-                studentScore.setGrade(object);
-                update("Class", object, listKey);
-            }*/
             case "Points" -> {
                 if (event.getNewValue() == null || event.getNewValue().isEmpty()) {
                     studentScore.setPoints(Double.parseDouble(event.getOldValue()));
@@ -140,20 +123,6 @@ public class PointsTable implements Initializable {
             default -> throw new IllegalStateException("Unexpected value: " + key);
         }
         event.getTableView().getItems().get(event.getTablePosition().getRow()).put(key, object);
-        var newSortedStudentList = studentDataLoader.getSortedStudentList();
-      /*  for (int i = 0; i < 24; i++) {
-            if (i < 12) {
-                l1customView.get(i).getText1().setText(newSortedStudentList.get(i).getName());
-                l1customView.get(i).getText2().setText(newSortedStudentList.get(i).getGrade());
-                l1customView.get(i).getText3().setText((int) newSortedStudentList.get(i).points() + "");
-            } else {
-                l2customView.get(i - 12).getText1().setText(newSortedStudentList.get(i).getName());
-                l2customView.get(i - 12).getText2().setText(newSortedStudentList.get(i).getGrade());
-                l2customView.get(i - 12).getText3().setText((int) newSortedStudentList.get(i).points() + "");
-            }
-
-        }
-*/
 
     }
 
@@ -161,7 +130,7 @@ public class PointsTable implements Initializable {
     private void onApply() {
         for (var sql : sqlQueries) {
             try {
-                studentDataLoader.databaseLoader.getStatement().execute(sql);
+                studentDataLoader.gradedDataLoader.databaseLoader.getStatement().execute(sql);
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
@@ -210,12 +179,18 @@ public class PointsTable implements Initializable {
         };
     }
 
-    public void update(String value, String key) {
+    public void update(String points, String edNo) {
+        String safeEdNo = edNo.replace("'", "''");
+
         String sql = """
-                UPDATE StudentData SET points = %s  WHERE ed_no =%s
-                """.formatted(value, key);
+                UPDATE StudentData
+                SET points = %s
+                WHERE ed_no = '%s'
+                """.formatted(points, safeEdNo);
+
         sqlQueries.add(sql);
     }
+
 
     @FXML
     private void onClose() {
@@ -226,12 +201,8 @@ public class PointsTable implements Initializable {
     void changeDuration() {
         Stage timerStage = new Stage();
         timerStage.setTitle("Animation Duration");
-        //var layout = new FXMLLoader(LeaderboardResourcesLoader.loadURL("fxml/leaderboard/timer.fxml"));
-        //layout.setControllerFactory(_ -> new Timer(timerStage,lb_loader));
         timerStage.setScene(new Scene((VBox) mainController.gradedFxmlLoader.createView(R.timer,
                 new Timer(timerStage, lb_loader)), 1100, 720));
-         /*   timerStage.getIcons().add(new Image(Objects.requireNonNull(getClass().
-                    getResourceAsStream("icons/__logo.png"))));*/
         timerStage.show();
 
     }
@@ -242,4 +213,11 @@ public class PointsTable implements Initializable {
         launchLeaderBoard();
     }
 
+    public void showEditSeating(ActionEvent actionEvent) {
+        Stage edit = new Stage();
+        edit.setTitle("Edit Seating Plan");
+        edit.setScene(new Scene((Parent) mainController.gradedFxmlLoader.createView(R.edit_seatingPlan,
+                new SeatingPlanEditController(mainController.gradedDataLoader.databaseLoader.getConnection())), 1100, 720));
+        edit.show();
+    }
 }

@@ -1,0 +1,216 @@
+.schedule-header {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 5px;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+}
+
+.schedule-header > .label {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+
+/* =========================
+   Base seating cell
+   ========================= */
+
+.seating-cell {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 5px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+
+    -fx-padding: 5px 8px;
+    -fx-alignment: center;
+}
+
+.seating-cell > .label {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+}
+
+
+/* =========================
+   10:00 AM | Pink
+   Light: #FCE4EC
+   ========================= */
+
+.seating-cell.time-pink {
+    -fx-background-color:
+            ladder(
+                    -color-bg-default,
+                    #4A2631 49%,
+                    #FCE4EC 50%
+            );
+}
+
+.seating-cell.time-pink > .label {
+    -fx-text-fill:
+            ladder(
+                    -color-bg-default,
+                    #FCE4EC 49%,
+                    #4A2631 50%
+            );
+}
+
+
+/* =========================
+   11:00 AM | Green
+   Light: #E8F5E9
+   ========================= */
+
+.seating-cell.time-green {
+    -fx-background-color:
+            ladder(
+                    -color-bg-default,
+                    #21432A 49%,
+                    #E8F5E9 50%
+            );
+}
+
+.seating-cell.time-green > .label {
+    -fx-text-fill:
+            ladder(
+                    -color-bg-default,
+                    #E8F5E9 49%,
+                    #21432A 50%
+            );
+}
+
+
+/* =========================
+   4:00 PM | Orange
+   Light: #FFF3E0
+   ========================= */
+
+.seating-cell.time-orange {
+    -fx-background-color:
+            ladder(
+                    -color-bg-default,
+                    #4D3824 49%,
+                    #FFF3E0 50%
+            );
+}
+
+.seating-cell.time-orange > .label {
+    -fx-text-fill:
+            ladder(
+                    -color-bg-default,
+                    #FFF3E0 49%,
+                    #4D3824 50%
+            );
+}
+
+
+/* =========================
+   4:45 PM | Blue
+   Light: #E3F2FD
+   ========================= */
+
+.seating-cell.time-blue {
+    -fx-background-color:
+            ladder(
+                    -color-bg-default,
+                    #203D56 49%,
+                    #E3F2FD 50%
+            );
+}
+
+.seating-cell.time-blue > .label {
+    -fx-text-fill:
+            ladder(
+                    -color-bg-default,
+                    #E3F2FD 49%,
+                    #203D56 50%
+            );
+}
+
+
+/* =========================
+   5:30 PM | Purple
+   Light: #F3E5F5
+   ========================= */
+
+.seating-cell.time-purple {
+    -fx-background-color:
+            ladder(
+                    -color-bg-default,
+                    #402D49 49%,
+                    #F3E5F5 50%
+            );
+}
+
+.seating-cell.time-purple > .label {
+    -fx-text-fill:
+            ladder(
+                    -color-bg-default,
+                    #F3E5F5 49%,
+                    #402D49 50%
+            );
+}
+
+
+/* =========================
+   6:15 PM | Cyan
+   Light: #E0F7FA
+   ========================= */
+
+.seating-cell.time-cyan {
+    -fx-background-color:
+            ladder(
+                    -color-bg-default,
+                    #19464B 49%,
+                    #E0F7FA 50%
+            );
+}
+
+.seating-cell.time-cyan > .label {
+    -fx-text-fill:
+            ladder(
+                    -color-bg-default,
+                    #E0F7FA 49%,
+                    #19464B 50%
+            );
+}
+
+
+/* =========================
+   6:45 PM | Yellow
+   Light: #FFF9C4
+   ========================= */
+
+.seating-cell.time-yellow {
+    -fx-background-color:
+            ladder(
+                    -color-bg-default,
+                    #4A451F 49%,
+                    #FFF9C4 50%
+            );
+}
+
+.seating-cell.time-yellow > .label {
+    -fx-text-fill:
+            ladder(
+                    -color-bg-default,
+                    #FFF9C4 49%,
+                    #4A451F 50%
+            );
+}
+
+
+/* Unknown or missing time */
+
+.seating-cell.time-default {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.seating-cell.time-default > .label {
+    -fx-text-fill: -color-fg-default;
+}

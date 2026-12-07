@@ -16,7 +16,7 @@
       <StackPane.margin>
          <Insets bottom="20.0" left="30.0" right="30.0" />
       </StackPane.margin>
-      <Label text="Leaderbaord" textFill="#fffefe" VBox.vgrow="NEVER">
+      <Label text="Leaderboard" textFill="#fffefe" VBox.vgrow="NEVER">
          <font>
             <Font name="☞Gilroy-Bold" size="49.0" />
          </font>
@@ -32,7 +32,6 @@
             <ImageView fx:id="level2Img" fitHeight="200.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
                <Image url="@../../icons/leaderboard/2nd.png" />
             </ImageView>
-            <Label fx:id="level2Title" style="-fx-font-size: 28;" text="IronClad" />
             <Label fx:id="level2Name" style="-fx-font-size: 20;" text="Shifa Ahmed" />
             <Label fx:id="level2Point" style="-fx-text-fill: #00FFFF; -fx-font-size: 18;" text="300 Points" />
             <VBox id="inner_box" alignment="TOP_CENTER" maxHeight="150.0" maxWidth="155.0" minHeight="150.0" minWidth="155.0" style="-fx-background-color: #1d1d37; -fx-border-color: #C0C0C0; -fx-border-width: 5; -fx-border-style: solid hidden hidden hidden;">
@@ -46,7 +45,6 @@
             <ImageView fx:id="level1Img" fitHeight="200.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
                <Image url="@../../icons/leaderboard/1st.png" />
             </ImageView>
-            <Label fx:id="level1Title" style="-fx-font-size: 28;" text="Viperx" />
             <Label fx:id="level1Name" style="-fx-font-size: 20;" text="Sufiya Khan" />
             <Label fx:id="level1Point" style="-fx-text-fill: #FFD700; -fx-font-size: 18;" text="800 Points" />
             <VBox id="inner_box" alignment="TOP_CENTER" maxHeight="240.0" maxWidth="155.0" minHeight="240.0" minWidth="155.0" style="-fx-background-color: #1d1d37; -fx-border-color: #FFD700; -fx-border-width: 5; -fx-border-style: solid hidden hidden hidden;">
@@ -60,7 +58,6 @@
             <ImageView fx:id="level3Img" fitHeight="200.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
                <Image url="@../../icons/leaderboard/3rd.png" />
             </ImageView>
-            <Label fx:id="level3Title" style="-fx-font-size: 28;" text="Shadown" />
             <Label fx:id="level3Name" style="-fx-font-size: 20;" text="Abdul Basit" />
             <Label fx:id="level3Point" style="-fx-text-fill: #EE4B2B; -fx-font-size: 18;" text="200 Points" />
             <VBox id="inner_box" alignment="TOP_CENTER" maxHeight="100.0" maxWidth="155.0" minHeight="100.0" minWidth="155.0" style="-fx-background-color: #1d1d37; -fx-border-color: #EE4B2B; -fx-border-width: 5; -fx-border-style: solid hidden hidden hidden;">
@@ -77,7 +74,7 @@
       </HBox>
       <StackPane maxHeight="35.0" minHeight="35.0" VBox.vgrow="NEVER">
          <StackPane maxHeight="2.0" minHeight="2.0" style="-fx-background-color: #fafafa;" />
-         <Label style="-fx-background-color: #101022;" text="The Top Vengurd" textFill="WHITE" StackPane.alignment="TOP_LEFT">
+         <Label style="-fx-background-color: #101022;" text="The Top 20 Students" textFill="WHITE" StackPane.alignment="TOP_LEFT">
             <font>
                <Font name="System Bold" size="16.0" />
             </font>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane minHeight="620.0" minWidth="860.0" styleClass="leaderboard-root" stylesheets="@../../css/leaderboard/Leaderboard.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.leaderboard.LeaderboardController">
+    <children>
+        <ScrollPane fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <content>
+                <VBox spacing="24.0" styleClass="page-content">
+                    <padding>
+                        <Insets bottom="36.0" left="32.0" right="32.0" top="28.0" />
+                    </padding>
+
+                    <!-- Header -->
+                    <HBox alignment="CENTER_LEFT" spacing="16.0">
+                        <VBox spacing="4.0">
+                            <Label styleClass="page-title" text="Student Leaderboard" />
+                            <Label styleClass="page-subtitle" text="Celebrate progress, consistency and academic achievement" />
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="refreshButton" onAction="#refreshLeaderboard" styleClass="button,accent" text="Refresh" />
+                    </HBox>
+
+                    <!-- Filters -->
+                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="filter-card">
+                        <TextField fx:id="searchField" prefWidth="310.0" promptText="Search student or enrollment no..." HBox.hgrow="ALWAYS" />
+                        <ComboBox fx:id="classFilter" prefWidth="145.0" promptText="All classes" />
+                        <ComboBox fx:id="subjectFilter" prefWidth="160.0" promptText="All subjects" />
+                        <ComboBox fx:id="periodFilter" prefWidth="135.0" promptText="Period" />
+                        <Button onAction="#clearFilters" styleClass="button,flat" text="Clear" />
+                    </HBox>
+
+                    <!-- Summary -->
+                    <HBox spacing="14.0">
+                        <VBox spacing="5.0" styleClass="summary-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="summary-label" text="PARTICIPANTS" />
+                            <Label fx:id="participantsLabel" styleClass="summary-value" text="0" />
+                        </VBox>
+                        <VBox spacing="5.0" styleClass="summary-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="summary-label" text="TOP SCORE" />
+                            <Label fx:id="topScoreLabel" styleClass="summary-value,success-text" text="0%" />
+                        </VBox>
+                        <VBox spacing="5.0" styleClass="summary-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="summary-label" text="CLASS AVERAGE" />
+                            <Label fx:id="averageLabel" styleClass="summary-value" text="0%" />
+                        </VBox>
+                        <VBox spacing="5.0" styleClass="summary-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="summary-label" text="ABOVE 75%" />
+                            <Label fx:id="highPerformersLabel" styleClass="summary-value,accent-text" text="0" />
+                        </VBox>
+                    </HBox>
+
+                    <!-- Podium -->
+                    <VBox spacing="17.0" styleClass="section-card">
+                        <HBox alignment="CENTER_LEFT">
+                            <VBox spacing="3.0">
+                                <Label styleClass="section-title" text="Top Performers" />
+                                <Label styleClass="section-subtitle" text="The three highest-ranked students" />
+                            </VBox>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label styleClass="status-badge" text="LIVE RANKING" />
+                        </HBox>
+                        <Separator />
+                        <HBox alignment="BOTTOM_CENTER" spacing="18.0" styleClass="podium-row">
+                            <!-- Second -->
+                            <VBox fx:id="secondCard" alignment="CENTER" spacing="8.0" styleClass="podium-card,second-place" HBox.hgrow="ALWAYS">
+                                <StackPane styleClass="avatar-ring,silver-ring">
+                                    <Label fx:id="secondInitials" styleClass="avatar-text" text="--" />
+                                    <Label styleClass="rank-badge,silver-badge" text="2" StackPane.alignment="BOTTOM_RIGHT" />
+                                </StackPane>
+                                <Label fx:id="secondName" styleClass="podium-name" text="Waiting for result" />
+                                <Label fx:id="secondDetails" styleClass="podium-detail" text="--" />
+                                <Label fx:id="secondScore" styleClass="podium-score" text="0%" />
+                            </VBox>
+
+                            <!-- First -->
+                            <VBox fx:id="firstCard" alignment="CENTER" spacing="9.0" styleClass="podium-card,first-place" HBox.hgrow="ALWAYS">
+                                <Label styleClass="champion-label" text="★ CHAMPION" />
+                                <StackPane styleClass="avatar-ring,gold-ring,champion-avatar">
+                                    <Label fx:id="firstInitials" styleClass="avatar-text,champion-avatar-text" text="--" />
+                                    <Label styleClass="rank-badge,gold-badge" text="1" StackPane.alignment="BOTTOM_RIGHT" />
+                                </StackPane>
+                                <Label fx:id="firstName" styleClass="podium-name,champion-name" text="Waiting for result" />
+                                <Label fx:id="firstDetails" styleClass="podium-detail" text="--" />
+                                <Label fx:id="firstScore" styleClass="podium-score,champion-score" text="0%" />
+                            </VBox>
+
+                            <!-- Third -->
+                            <VBox fx:id="thirdCard" alignment="CENTER" spacing="8.0" styleClass="podium-card,third-place" HBox.hgrow="ALWAYS">
+                                <StackPane styleClass="avatar-ring,bronze-ring">
+                                    <Label fx:id="thirdInitials" styleClass="avatar-text" text="--" />
+                                    <Label styleClass="rank-badge,bronze-badge" text="3" StackPane.alignment="BOTTOM_RIGHT" />
+                                </StackPane>
+                                <Label fx:id="thirdName" styleClass="podium-name" text="Waiting for result" />
+                                <Label fx:id="thirdDetails" styleClass="podium-detail" text="--" />
+                                <Label fx:id="thirdScore" styleClass="podium-score" text="0%" />
+                            </VBox>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Full ranking -->
+                    <VBox spacing="14.0" styleClass="section-card">
+                        <HBox alignment="CENTER_LEFT">
+                            <VBox spacing="3.0">
+                                <Label styleClass="section-title" text="Complete Ranking" />
+                                <Label fx:id="resultCountLabel" styleClass="section-subtitle" text="Showing 0 students" />
+                            </VBox>
+                        </HBox>
+                        <TableView fx:id="leaderboardTable" prefHeight="440.0" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="rankColumn" sortable="false" text="RANK" />
+                                <TableColumn fx:id="studentColumn" prefWidth="250.0" text="STUDENT" />
+                                <TableColumn fx:id="enrollmentColumn" prefWidth="140.0" text="ENROLLMENT" />
+                                <TableColumn fx:id="classColumn" prefWidth="110.0" text="CLASS" />
+                                <TableColumn fx:id="subjectColumn" prefWidth="135.0" text="SUBJECT" />
+                                <TableColumn fx:id="marksColumn" prefWidth="105.0" text="MARKS" />
+                                <TableColumn fx:id="percentageColumn" prefWidth="115.0" text="SCORE" />
+                                <TableColumn fx:id="trendColumn" prefWidth="100.0" text="TREND" />
+                            </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </children>
+</AnchorPane>

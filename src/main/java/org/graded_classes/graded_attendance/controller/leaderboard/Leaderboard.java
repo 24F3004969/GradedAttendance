@@ -10,7 +10,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
@@ -18,22 +17,23 @@ import org.graded_classes.graded_attendance.R;
 import org.graded_classes.graded_attendance.controller.home.MainController;
 
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import static org.graded_classes.graded_attendance.controller.leaderboard.LeaderView.getNameFix;
+
 public class Leaderboard implements Initializable {
     public Text title;
+    public Label level3Point;
+    public Label level1Point;
+    public Label level2Point;
     @FXML
     private VBox board;
+
     @FXML
-    private ImageView level1Img, level3Img, level2Img;
-    @FXML
-    private Label level2Name, level2Title, level1Title, level1Name, level3Name;
-    @FXML
-    private Label level1Point, level2Point, level3Point;
+    private Label level2Name, level1Name, level3Name;
+
     StudentDataLoader studentDataLoader;
-    /* public ArrayList<CustomView> customViews = new ArrayList<>();*/
     MainController mainController;
 
     public Leaderboard(StudentDataLoader studentDataLoader, MainController mainController) {
@@ -46,17 +46,23 @@ public class Leaderboard implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         listOfStudent = studentDataLoader.getSortedStudentList();
-        level1Name.setText(listOfStudent.get(0).getName());
-        level2Name.setText(listOfStudent.get(1).getName());
-        level3Name.setText(listOfStudent.get(2).getName());
+        level1Name.setText(getNameFix(listOfStudent.get(0).getName()));
+        level2Name.setText(getNameFix(listOfStudent.get(1).getName()));
+        level3Name.setText(getNameFix(listOfStudent.get(2).getName()));
+        level1Point.setText((long) (listOfStudent.get(0).points()) + " Points");
+        level2Point.setText((long) (listOfStudent.get(1).points()) + " Points");
+        level3Point.setText((long) (listOfStudent.get(2).points()) + " Points");
         startLoop();
     }
+
+    int roundingIndex = 5;
 
     private void startLoop() {
 
         Timeline cycle = new Timeline(
                 new KeyFrame(Duration.ZERO, e -> addItems()),
-                new KeyFrame(Duration.seconds(5), e -> removeItems())
+                new KeyFrame(Duration.seconds(15), e -> removeItems()),
+                new KeyFrame(Duration.seconds(0), e -> removeItems())
         );
 
         cycle.setCycleCount(Animation.INDEFINITE);
@@ -64,7 +70,7 @@ public class Leaderboard implements Initializable {
     }
 
     private void addItems() {
-        for (int i = 4; i <= 8; i++) {
+        for (int i = roundingIndex; i <= roundingIndex + 4; i++) {
             StudentScore studentScore = listOfStudent.get(i);
             int index = i - 4;
 
@@ -87,6 +93,7 @@ public class Leaderboard implements Initializable {
 
             delay.play();
         }
+        roundingIndex = roundingIndex + 4 <= 20 ? roundingIndex + 5 : 5;
     }
 
     private void removeItems() {
@@ -94,7 +101,7 @@ public class Leaderboard implements Initializable {
         for (Node node : board.getChildren()) {
 
             Platform.runLater(() -> {
-                var out = Animations.slideOutRight(node, Duration.millis(250));
+                var out = Animations.slideOutRight(node, Duration.millis(150));
 
                 out.setOnFinished(e -> board.getChildren().remove(node));
 

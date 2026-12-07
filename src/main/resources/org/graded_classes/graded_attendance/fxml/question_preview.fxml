@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.graded_classes.graded_attendance.components.LatexView?>
 
-<VBox prefHeight="704.0" prefWidth="731.0" style="-fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-style: hidden solid hidden hidden;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.quiz.QuestionPreview">
+<VBox prefHeight="704.0" prefWidth="731.0" style="-fx-border-style: hidden solid hidden hidden;" stylesheets="@../css/latex.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.quiz.QuestionPreview">
    <children>
       <SplitPane dividerPositions="0.5" orientation="VERTICAL" VBox.vgrow="ALWAYS">
          <items>

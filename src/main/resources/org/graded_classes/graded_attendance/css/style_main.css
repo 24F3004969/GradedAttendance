@@ -1,28 +1,84 @@
-@import '../fonts/Fonts.css';
+@import "../fonts/Fonts.css";
+
+
+/* ============================================================
+   HOVER TEXT
+   ============================================================ */
 
 #hhx:hover {
-    -fx-text-fill: red;
+    -fx-text-fill: -color-danger-fg;
 }
 
+
+/* ============================================================
+   FLOATING ACTION BAR
+   ============================================================ */
+
 #floating-bar .button {
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0.12, -1.0, 2.0);
-    -fx-background-color: rgb(28, 117, 188);
-    -fx-background-radius: 20;
+    -fx-background-color: -color-accent-emphasis;
+    -fx-background-radius: 20px;
+
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-cursor: hand;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.22),
+            10,
+            0.12,
+            -1,
+            2
+    );
 }
+
+#floating-bar .button:hover {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-opacity: 0.90;
+}
+
+#floating-bar .button:pressed {
+    -fx-opacity: 0.80;
+    -fx-translate-y: 1px;
+}
+
+#floating-bar .button:disabled {
+    -fx-opacity: 0.50;
+    -fx-effect: none;
+}
+
+
+/* Floating-button icons */
+
+#floating-bar .button .ikonli-font-icon {
+    -fx-icon-color: -color-fg-emphasis;
+}
+
+
+/* ============================================================
+   OPTIONAL ROOT BACKGROUND
+   Uncomment when new-back1.svg is available.
+   ============================================================ */
 
 /*
 #root_back {
-    -fx-background-image: url('../icons/new-back1.svg');
+    -fx-background-image: url("../icons/new-back1.svg");
     -fx-background-size: cover;
+    -fx-background-position: center;
     -fx-background-repeat: no-repeat;
-    -fx-opacity: 0.06;
     -fx-background-color: transparent;
+    -fx-opacity: 0.06;
 }
 */
+
+
+/* ============================================================
+   CUSTOM IKONLI ICON CLASSES
+   ============================================================ */
 
 .camera-icon {
     -fx-icon-code: "mdomz-photo_camera";
 }
+
 .fee-report-icon {
-     -fx-icon-code: "mdi2c-chart-line";
+    -fx-icon-code: "mdi2c-chart-line";
 }

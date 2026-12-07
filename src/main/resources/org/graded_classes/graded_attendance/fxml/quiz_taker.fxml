@@ -19,9 +19,9 @@
 
 <StackPane fx:id="quiz" stylesheets="@../css/side_navigation.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.quiz.QuizTaker">
    <children>
-      <BorderPane prefHeight="600.0" style="-fx-background-color: #fafafa95;">
+      <BorderPane prefHeight="600.0" style="-fx-background-color:  -color-bg-default;">
          <top>
-            <HBox style="-fx-background-color: white; -fx-border-color: rgba(0, 0, 0, 0.2);" BorderPane.alignment="CENTER">
+            <HBox style="-fx-background-color:  -color-bg-default; -fx-border-color: rgba(0, 0, 0, 0.2);" BorderPane.alignment="CENTER">
                <children>
                   <HBox alignment="CENTER" spacing="5.0" style="-fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-style: hidden solid hidden hidden;">
                      <padding>

@@ -11,7 +11,7 @@
 <?import javafx.scene.text.Font?>
 
 <VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-      prefWidth="288.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5;"
+      prefWidth="288.0" style="-fx-background-color:  -color-bg-default; -fx-background-radius: 5; -fx-border-radius: 5;"
       xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="org.graded_classes.graded_attendance.controller.quiz.NewQuiz">
    <Label text="Topic Name">

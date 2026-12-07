@@ -1014,7 +1014,7 @@ public class AttendanceReportController implements Initializable {
         root.setPadding(new Insets(20));
 
         root.setStyle(
-                "-fx-background-color: #fafafa;"
+                "-fx-background-color:-color-bg-default;"
         );
 
         VBox.setVgrow(

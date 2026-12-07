@@ -1,0 +1,469 @@
+#main_layer{
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 5;
+}
+
+.daily-attendance-root {
+    -fx-background-color: -color-bg-default;
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+/* =========================================================
+   TOP SECTION
+   ========================================================= */
+
+.top-section {
+    -fx-padding: 22 24 18 24;
+    -fx-background-color: -color-bg-default;
+}
+
+.header-icon-box {
+    -fx-min-width: 46;
+    -fx-min-height: 46;
+    -fx-pref-width: 46;
+    -fx-pref-height: 46;
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-accent-muted;
+    -fx-border-radius: 12;
+}
+
+.header-icon {
+    -fx-font-size: 23px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-accent-emphasis;
+}
+
+.page-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.page-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.current-date {
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-fg-default;
+}
+
+.small-muted-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* =========================================================
+   FILTER PANEL
+   ========================================================= */
+
+.filter-panel {
+    -fx-padding: 15;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(15, 23, 42, 0.06),
+            10,
+            0.12,
+            0,
+            2
+    );
+}
+
+.field-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.filter-control,
+.student-search-field {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+}
+
+.load-button,
+.clear-button {
+    -fx-min-height: 36;
+    -fx-pref-height: 36;
+    -fx-font-weight: 700;
+}
+
+.load-button {
+    -fx-padding: 0 17 0 17;
+}
+
+.clear-button {
+    -fx-padding: 0 14 0 14;
+}
+
+/* =========================================================
+   MAIN CONTENT
+   ========================================================= */
+
+.content-section {
+    -fx-padding: 0 24 18 24;
+}
+
+/* =========================================================
+   SUMMARY CARDS
+   ========================================================= */
+
+.summary-card {
+    -fx-padding: 15;
+    -fx-min-height: 116;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(15, 23, 42, 0.055),
+            8,
+            0.1,
+            0,
+            2
+    );
+}
+
+.summary-card:hover {
+    -fx-border-color: -color-border-muted;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(15, 23, 42, 0.10),
+            14,
+            0.14,
+            0,
+            4
+    );
+}
+
+.primary-card {
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color:
+            -color-border-default
+            -color-border-default
+            -color-border-default
+            -color-accent-emphasis;
+}
+
+.success-card {
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color:
+            -color-border-default
+            -color-border-default
+            -color-border-default
+            #22c55e;
+}
+
+.danger-card {
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color:
+            -color-border-default
+            -color-border-default
+            -color-border-default
+            #ef4444;
+}
+
+.warning-card {
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color:
+            -color-border-default
+            -color-border-default
+            -color-border-default
+            #f59e0b;
+}
+
+.info-card {
+    -fx-border-width: 1 1 1 4;
+    -fx-border-color:
+            -color-border-default
+            -color-border-default
+            -color-border-default
+            #06b6d4;
+}
+
+.summary-title {
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.summary-value {
+    -fx-font-size: 27px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.summary-description {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.success-value {
+    -fx-text-fill: #16a34a;
+}
+
+.danger-value {
+    -fx-text-fill: #dc2626;
+}
+
+.warning-value {
+    -fx-text-fill: #d97706;
+}
+
+.info-value {
+    -fx-text-fill: #0891b2;
+}
+
+.primary-dot {
+    -fx-fill: -color-accent-emphasis;
+}
+
+.success-dot {
+    -fx-fill: #22c55e;
+}
+
+.danger-dot {
+    -fx-fill: #ef4444;
+}
+
+.warning-dot {
+    -fx-fill: #f59e0b;
+}
+
+.info-dot {
+    -fx-fill: #06b6d4;
+}
+
+/* =========================================================
+   TABLE CARD
+   ========================================================= */
+
+.table-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(15, 23, 42, 0.06),
+            12,
+            0.10,
+            0,
+            3
+    );
+}
+
+.table-toolbar {
+    -fx-padding: 15 16 15 16;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.section-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.result-count-label {
+    -fx-padding: 6 11 6 11;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 20;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 20;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* =========================================================
+   TABLE
+   ========================================================= */
+
+.attendance-table {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 0 0 12 12;
+}
+
+.attendance-table .column-header-background {
+    -fx-background-color: -color-bg-inset;
+}
+
+.attendance-table .column-header,
+.attendance-table .filler {
+    -fx-size: 42;
+    -fx-background-color: transparent;
+    -fx-border-color:
+            transparent
+            -color-border-muted
+            -color-border-default
+            transparent;
+}
+
+.attendance-table .column-header .label {
+    -fx-alignment: CENTER_LEFT;
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0 8 0 8;
+}
+
+.attendance-table .table-row-cell {
+    -fx-cell-size: 46;
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color:
+            transparent
+            transparent
+            -color-border-muted
+            transparent;
+}
+
+.attendance-table .table-row-cell:odd {
+    -fx-background-color: derive(-color-bg-subtle, -1.5%);
+}
+
+.attendance-table .table-row-cell:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+.attendance-table .table-row-cell:selected {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.attendance-table .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 9 0 9;
+    -fx-border-color: transparent;
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-default;
+}
+
+/* Row markers */
+
+.attendance-table .present-row {
+    -fx-border-color:
+            transparent
+            transparent
+            -color-border-muted
+            #22c55e;
+    -fx-border-width: 0 0 1 3;
+}
+
+.attendance-table .absent-row {
+    -fx-border-color:
+            transparent
+            transparent
+            -color-border-muted
+            #ef4444;
+    -fx-border-width: 0 0 1 3;
+}
+
+.attendance-table .not-recorded-row {
+    -fx-border-color:
+            transparent
+            transparent
+            -color-border-muted
+            #f59e0b;
+    -fx-border-width: 0 0 1 3;
+}
+
+.attendance-table .partial-row {
+    -fx-border-color:
+            transparent
+            transparent
+            -color-border-muted
+            #8b5cf6;
+    -fx-border-width: 0 0 1 3;
+}
+
+/* Status cells */
+
+.status-present,
+.status-absent,
+.status-not-recorded,
+.status-partial {
+    -fx-font-size: 11px;
+    -fx-font-weight: 800;
+}
+
+.status-present {
+    -fx-text-fill: #16a34a;
+}
+
+.status-absent {
+    -fx-text-fill: #dc2626;
+}
+
+.status-not-recorded {
+    -fx-text-fill: #d97706;
+}
+
+.status-partial {
+    -fx-text-fill: #7c3aed;
+}
+
+/* Percentage cells */
+
+.percentage-high {
+    -fx-font-weight: 800;
+    -fx-text-fill: #16a34a;
+}
+
+.percentage-medium {
+    -fx-font-weight: 800;
+    -fx-text-fill: #d97706;
+}
+
+.percentage-low {
+    -fx-font-weight: 800;
+    -fx-text-fill: #dc2626;
+}
+
+/* Empty table */
+
+.empty-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: 800;
+    -fx-text-fill: -color-fg-default;
+}
+
+.empty-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.footer-bar {
+    -fx-padding: 10 24 12 24;
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+}
+
+.legend-text {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.database-status-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-fg-muted;
+}

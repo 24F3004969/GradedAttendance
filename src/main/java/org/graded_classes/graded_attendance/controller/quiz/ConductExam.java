@@ -205,7 +205,7 @@ public class ConductExam implements Initializable {
     }
 
     private String normalize(String value) { return value == null ? "" : value.trim().toLowerCase(Locale.ROOT); }
-    private boolean contains(Object value, String search) { return value != null && value.toString().toLowerCase(Locale.ROOT).contains(search); }
+    private boolean contains(Object value, String search) { return value != null && value.toString().toLowerCase(Locale.ROOT).equals(search); }
 
     private boolean matchesDateRange(ExamData exam, DateRange dateRange) {
         if (dateRange == null) { return true; }
@@ -247,35 +247,95 @@ public class ConductExam implements Initializable {
     }
 
     private void deleteSelectedExams() {
+        String deleteScoreCardsSql = "DELETE FROM ScoreCard WHERE exam_id = ?";
+        String deleteDiagnosticScoreCardsSql = "DELETE FROM DiagnosticScoreCard WHERE exam_id = ?";
+        String deleteTopicWiseScoreCardsSql = "DELETE FROM TopicWiseScoreCard WHERE exam_id = ?";
         String deleteExamQuestionsSql = "DELETE FROM ExamQuestion WHERE exam_id = ?";
         String deleteExamTopicsSql = "DELETE FROM ExamTopic WHERE exam_id = ?";
         String deleteExamSql = "DELETE FROM ExamScheduler WHERE exam_id = ?";
+        Connection conn = mainController.gradedDataLoader.databaseLoader.getConnection();
+
         boolean previousAutoCommit;
-        var conn = mainController.gradedDataLoader.databaseLoader.getConnection();
-        try { previousAutoCommit = conn.getAutoCommit(); conn.setAutoCommit(false); }
-        catch (SQLException e) { showDatabaseError("Could not start the deletion transaction.", e); return; }
+
+        try {
+            previousAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+        } catch (SQLException e) {
+            showDatabaseError("Could not start the deletion transaction.", e);
+            return;
+        }
+
         int deletedExamCount = 0;
-        try (PreparedStatement deleteQuestionsStatement = conn.prepareStatement(deleteExamQuestionsSql); PreparedStatement deleteTopicsStatement = conn.prepareStatement(deleteExamTopicsSql); PreparedStatement deleteExamStatement = conn.prepareStatement(deleteExamSql)) {
+
+        try (
+                PreparedStatement deleteScoreCards = conn.prepareStatement(deleteScoreCardsSql);
+                PreparedStatement deleteDiagnosticScoreCards = conn.prepareStatement(deleteDiagnosticScoreCardsSql);
+                PreparedStatement deleteTopicWiseScoreCards = conn.prepareStatement(deleteTopicWiseScoreCardsSql);
+                PreparedStatement deleteExamQuestions = conn.prepareStatement(deleteExamQuestionsSql);
+                PreparedStatement deleteExamTopics = conn.prepareStatement(deleteExamTopicsSql);
+                PreparedStatement deleteExams = conn.prepareStatement(deleteExamSql)
+        ) {
             for (ExamData exam : selectedRow) {
-                String examId = exam.id();
-                deleteQuestionsStatement.setString(1, examId); deleteQuestionsStatement.addBatch();
-                deleteTopicsStatement.setString(1, examId); deleteTopicsStatement.addBatch();
-                deleteExamStatement.setString(1, examId); deleteExamStatement.addBatch();
+                int examId = Integer.parseInt(exam.id());
+
+                addExamIdToBatch(deleteScoreCards, examId);
+                addExamIdToBatch(deleteDiagnosticScoreCards, examId);
+                addExamIdToBatch(deleteTopicWiseScoreCards, examId);
+                addExamIdToBatch(deleteExamQuestions, examId);
+                addExamIdToBatch(deleteExamTopics, examId);
+                addExamIdToBatch(deleteExams, examId);
             }
-            // Child records must be removed before ExamScheduler.
-            deleteQuestionsStatement.executeBatch();
-            deleteTopicsStatement.executeBatch();
-            int[] deletionResults = deleteExamStatement.executeBatch();
-            for (int result : deletionResults) { if (result > 0 || result == Statement.SUCCESS_NO_INFO) { deletedExamCount++; } }
+
+            // Delete deepest child records first.
+            deleteTopicWiseScoreCards.executeBatch();
+            deleteScoreCards.executeBatch();
+            deleteDiagnosticScoreCards.executeBatch();
+
+            // Delete exam configuration relationships.
+            deleteExamQuestions.executeBatch();
+            deleteExamTopics.executeBatch();
+
+            // Finally delete the parent ExamScheduler records.
+            int[] deletionResults = deleteExams.executeBatch();
+
+            for (int result : deletionResults) {
+                if (result > 0 || result == Statement.SUCCESS_NO_INFO) {
+                    deletedExamCount++;
+                }
+            }
+
             conn.commit();
+
             items.removeAll(selectedRow);
             selectedRow.clear();
+
             updateDeleteButton((int) -count);
-            showAlert(Alert.AlertType.INFORMATION, "Exams Deleted", deletedExamCount == 1 ? "The selected exam was deleted successfully." : deletedExamCount + " selected exams were deleted successfully.");
-        } catch (SQLException e) {
-            try { conn.rollback(); } catch (SQLException rollbackException) { e.addSuppressed(rollbackException); }
-            showDatabaseError("The selected exams could not be deleted.", e);
-        } finally { try { conn.setAutoCommit(previousAutoCommit); } catch (SQLException e) { e.printStackTrace(); } }
+
+            String message = deletedExamCount == 1 ? "The selected exam was deleted successfully." : deletedExamCount + " selected exams were deleted successfully.";
+
+            showAlert(Alert.AlertType.INFORMATION, "Exams Deleted", message);
+
+        } catch (SQLException | NumberFormatException e) {
+            try {
+                conn.rollback();
+            } catch (SQLException rollbackException) {
+                e.addSuppressed(rollbackException);
+            }
+
+            showDatabaseError("The selected exams could not be deleted.", new SQLException(""));
+
+        } finally {
+            try {
+                conn.setAutoCommit(previousAutoCommit);
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void addExamIdToBatch(PreparedStatement statement, int examId) throws SQLException {
+        statement.setInt(1, examId);
+        statement.addBatch();
     }
 
     private void showAlert(Alert.AlertType type, String title, String message) {
@@ -317,7 +377,7 @@ public class ConductExam implements Initializable {
 
     private void showDiagnosticReport() {
         Node node = mainController.gradedFxmlLoader.createView(R.diagnostic_exam_report, new DiagnosticExamReport(mainController));
-        node.setStyle("-fx-background-color: #fafafa");
+        node.setStyle("-fx-background-color:  -color-bg-default;");
         if (node instanceof Region region) { region.setPrefSize(900, 700); region.setMaxSize(900, 700); }
         mainController.modalPane.show(node);
     }
@@ -554,17 +614,8 @@ public class ConductExam implements Initializable {
                      */
                     Platform.runLater(() -> {
                         try {
-                            ExamAnswerReviewGenerator.AnswerReviewPdfResult result =
-                                    reviewGenerator.generate(
-                                            examInfo,
-                                            student.ed_no(),
-                                            student.name(),
-                                            questions,
-                                            answers
-                                    );
-
+                            ExamAnswerReviewGenerator.AnswerReviewPdfResult result = reviewGenerator.generate(examInfo, student.ed_no(), student.name(), questions, answers);
                             File generatedPdf = result.pdfFile();
-
                         } catch (Exception exception) {
                             exception.printStackTrace();
                         }
@@ -759,22 +810,12 @@ public class ConductExam implements Initializable {
         try {
             connection.setAutoCommit(false);
 
-            Map<Integer, DiagnosticQuestionInfo> questionInfo =
-                    loadDiagnosticQuestionInfo(
-                            connection,
-                            allQuestions
-                    );
+            Map<Integer, DiagnosticQuestionInfo> questionInfo = loadDiagnosticQuestionInfo(connection, allQuestions);
 
-            try (PreparedStatement statement =
-                         connection.prepareStatement(upsertSql)) {
+            try (PreparedStatement statement = connection.prepareStatement(upsertSql)) {
 
                 for (String studentName : studentNames) {
-                    TreeMap<Integer, Integer> studentAnswers =
-                            getAnswers(
-                                    examId,
-                                    studentName,
-                                    ExamType.Diagnosis
-                            );
+                    TreeMap<Integer, Integer> studentAnswers = getAnswers(examId, studentName, ExamType.Diagnosis);
 
                     if (studentAnswers.isEmpty()) {
                         studentsWithoutAnswers++;
@@ -785,13 +826,7 @@ public class ConductExam implements Initializable {
                     /*
                      * One review PDF per diagnostic student.
                      */
-                    reviewGenerator.generate(
-                            examInfo,
-                            studentName,
-                            studentName,
-                            allQuestions,
-                            studentAnswers
-                    );
+                    reviewGenerator.generate(examInfo, studentName, studentName, allQuestions, studentAnswers);
 
                     generatedPdfs++;
 
@@ -799,14 +834,7 @@ public class ConductExam implements Initializable {
                      * One result row for each subject.
                      */
                     for (String subject : subjects) {
-                        DiagnosticSubjectScore score =
-                                calculateDiagnosticSubjectScore(
-                                        subject,
-                                        allQuestions,
-                                        questionInfo,
-                                        studentAnswers,
-                                        marksPerQuestion
-                                );
+                        DiagnosticSubjectScore score = calculateDiagnosticSubjectScore(subject, allQuestions, questionInfo, studentAnswers, marksPerQuestion);
 
                         if (score.totalQuestions() == 0) {
                             continue;
@@ -828,10 +856,7 @@ public class ConductExam implements Initializable {
                     }
                 }
 
-                validateBatchResults(
-                        statement.executeBatch(),
-                        "DiagnosticScoreCard"
-                );
+                validateBatchResults(statement.executeBatch(), "DiagnosticScoreCard");
             }
 
             connection.commit();
@@ -845,18 +870,7 @@ public class ConductExam implements Initializable {
             Diagnostic rows generated: %d
             Answer-review PDFs generated: %d
             PDF directory: %s
-            """
-                    .formatted(
-                            examId,
-                            studentNames.size(),
-                            studentsWithAnswers,
-                            studentsWithoutAnswers,
-                            String.join(", ", subjects),
-                            generatedRows,
-                            generatedPdfs,
-                            reviewDirectory.getAbsolutePath()
-                    )
-                    .trim();
+            """.formatted(examId, studentNames.size(), studentsWithAnswers, studentsWithoutAnswers, String.join(", ", subjects), generatedRows, generatedPdfs, reviewDirectory.getAbsolutePath()).trim();
 
         } catch (Exception exception) {
             try {
@@ -865,11 +879,7 @@ public class ConductExam implements Initializable {
                 exception.addSuppressed(rollbackException);
             }
 
-            throw new RuntimeException(
-                    "Failed to generate diagnostic results for exam ID: "
-                            + examId,
-                    exception
-            );
+            throw new RuntimeException("Failed to generate diagnostic results for exam ID: " + examId, exception);
 
         } finally {
             try {

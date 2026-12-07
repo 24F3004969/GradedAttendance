@@ -20,187 +20,181 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane maxHeight="600.0" maxWidth="1220.0" minHeight="600.0" minWidth="1200.0" prefHeight="600.0" prefWidth="1200.0" stylesheets="@../css/student-performance-analysis.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.quiz.StudentPerformanceAnalysisController">
+<VBox fx:id="analysisRoot" maxHeight="600.0" maxWidth="1220.0" minHeight="600.0" minWidth="1200.0" prefHeight="600.0" prefWidth="1200.0" stylesheets="@../css/student-performance-analysis.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.quiz.StudentPerformanceAnalysisController">
+    <VBox fx:id="dashboardRoot" spacing="18" styleClass="dashboard-root" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
+        <!-- Header -->
+        <HBox alignment="CENTER_LEFT" spacing="14" styleClass="dashboard-header">
+            <VBox spacing="3">
+                <Label styleClass="dashboard-title" text="Student Performance Analysis" />
+                <Label styleClass="dashboard-subtitle" text="Exam, topic and accuracy analysis" />
+            </VBox>
 
-    <children>
-        <VBox spacing="18" styleClass="dashboard-root" AnchorPane.bottomAnchor="0" AnchorPane.leftAnchor="0" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
+            <Region HBox.hgrow="ALWAYS" />
 
-            <!-- Header -->
-            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="dashboard-header">
-                <VBox spacing="3">
-                    <Label styleClass="dashboard-title" text="Student Performance Analysis" />
-                    <Label styleClass="dashboard-subtitle" text="Exam, topic and accuracy analysis" />
-                </VBox>
+            <Button fx:id="refreshButton" onAction="#refreshAnalysis" styleClass="accent" text="Save Pdf" />
+        </HBox>
 
-                <Region HBox.hgrow="ALWAYS" />
+        <!-- Student information -->
+        <HBox alignment="CENTER_LEFT" spacing="16" styleClass="student-card">
 
-                <Button fx:id="refreshButton" onAction="#refreshAnalysis" styleClass="accent" text="Save Pdf" />
-            </HBox>
+            <StackPane styleClass="student-avatar">
+                <Label fx:id="initialLabel" styleClass="student-initial" text="ST" />
+            </StackPane>
 
-            <!-- Student information -->
-            <HBox alignment="CENTER_LEFT" spacing="16" styleClass="student-card">
+            <VBox spacing="4">
+                <Label fx:id="studentNameLabel" styleClass="student-name" text="Select a student" />
 
-                <StackPane styleClass="student-avatar">
-                    <Label fx:id="initialLabel" styleClass="student-initial" text="ST" />
-                </StackPane>
+                <Label fx:id="studentDetailsLabel" styleClass="student-details" text="Enrollment number • Class • Board" />
+            </VBox>
 
-                <VBox spacing="4">
-                    <Label fx:id="studentNameLabel" styleClass="student-name" text="Select a student" />
+            <Region HBox.hgrow="ALWAYS" />
 
-                    <Label fx:id="studentDetailsLabel" styleClass="student-details" text="Enrollment number • Class • Board" />
-                </VBox>
+            <VBox alignment="CENTER_RIGHT" spacing="3">
+                <Label styleClass="small-muted-label" text="Overall Performance" />
 
-                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="overallPercentageLabel" styleClass="overall-percentage" text="0.0%" />
+            </VBox>
+        </HBox>
 
-                <VBox alignment="CENTER_RIGHT" spacing="3">
-                    <Label styleClass="small-muted-label" text="Overall Performance" />
+        <ScrollPane fx:id="analysisScrollPane" fitToHeight="false" fitToWidth="true" hbarPolicy="NEVER" styleClass="dashboard-scroll" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+            <content>
+                <VBox fx:id="analysisContent" spacing="18">
 
-                    <Label fx:id="overallPercentageLabel" styleClass="overall-percentage" text="0.0%" />
-                </VBox>
-            </HBox>
+                    <!-- KPI cards -->
+                    <HBox spacing="14">
 
-            <ScrollPane fitToWidth="true" styleClass="dashboard-scroll" VBox.vgrow="ALWAYS">
+                        <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="metric-title" text="Marks" />
+                            <Label fx:id="marksLabel" styleClass="metric-value" text="0 / 0" />
+                            <Label styleClass="metric-description" text="Overall marks obtained" />
+                        </VBox>
 
-                <content>
-                    <VBox spacing="18">
+                        <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="metric-title" text="Accuracy" />
+                            <Label fx:id="accuracyLabel" styleClass="metric-value" text="0%" />
+                            <ProgressBar fx:id="accuracyProgress" maxWidth="1.7976931348623157E308" progress="0" />
+                        </VBox>
 
-                        <!-- KPI cards -->
-                        <HBox spacing="14">
+                        <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="metric-title" text="Attempt Rate" />
+                            <Label fx:id="attemptRateLabel" styleClass="metric-value" text="0%" />
+                            <ProgressBar fx:id="attemptProgress" maxWidth="1.7976931348623157E308" progress="0" />
+                        </VBox>
 
-                            <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
-                                <Label styleClass="metric-title" text="Marks" />
-                                <Label fx:id="marksLabel" styleClass="metric-value" text="0 / 0" />
-                                <Label styleClass="metric-description" text="Overall marks obtained" />
-                            </VBox>
+                        <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="metric-title" text="Exams" />
+                            <Label fx:id="examCountLabel" styleClass="metric-value" text="0" />
+                            <Label styleClass="metric-description" text="Completed examinations" />
+                        </VBox>
 
-                            <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
-                                <Label styleClass="metric-title" text="Accuracy" />
-                                <Label fx:id="accuracyLabel" styleClass="metric-value" text="0%" />
-                                <ProgressBar fx:id="accuracyProgress" maxWidth="1.7976931348623157E308" progress="0" />
-                            </VBox>
+                        <VBox fx:id="statusCard" spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
+                            <Label styleClass="metric-title" text="Status" />
+                            <Label fx:id="statusLabel" styleClass="metric-value" text="No Data" />
+                            <Label fx:id="statusDescriptionLabel" styleClass="metric-description" text="No examination result" />
+                        </VBox>
+                    </HBox>
 
-                            <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
-                                <Label styleClass="metric-title" text="Attempt Rate" />
-                                <Label fx:id="attemptRateLabel" styleClass="metric-value" text="0%" />
-                                <ProgressBar fx:id="attemptProgress" maxWidth="1.7976931348623157E308" progress="0" />
-                            </VBox>
+                    <!-- Topic and response charts -->
+                    <HBox spacing="18">
 
-                            <VBox spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
-                                <Label styleClass="metric-title" text="Exams" />
-                                <Label fx:id="examCountLabel" styleClass="metric-value" text="0" />
-                                <Label styleClass="metric-description" text="Completed examinations" />
-                            </VBox>
+                        <VBox spacing="10" styleClass="chart-card" HBox.hgrow="ALWAYS">
 
-                            <VBox fx:id="statusCard" spacing="8" styleClass="metric-card" HBox.hgrow="ALWAYS">
-                                <Label styleClass="metric-title" text="Status" />
-                                <Label fx:id="statusLabel" styleClass="metric-value" text="No Data" />
-                                <Label fx:id="statusDescriptionLabel" styleClass="metric-description" text="No examination result" />
-                            </VBox>
-                        </HBox>
+                            <Label styleClass="section-title" text="Topic-wise Performance" />
 
-                        <!-- Topic and response charts -->
-                        <HBox spacing="18">
-
-                            <VBox spacing="10" styleClass="chart-card" HBox.hgrow="ALWAYS">
-
-                                <Label styleClass="section-title" text="Topic-wise Performance" />
-
-                                <BarChart fx:id="topicBarChart" animated="true" legendVisible="false" prefHeight="340">
-                                    <xAxis>
-                                        <CategoryAxis label="Topic" />
-                                    </xAxis>
-                                    <yAxis>
-                                        <NumberAxis autoRanging="false" forceZeroInRange="true" label="Percentage" lowerBound="0" tickUnit="10" upperBound="100" />
-                                    </yAxis>
-                                </BarChart>
-                            </VBox>
-
-                            <VBox prefWidth="390" spacing="10" styleClass="chart-card">
-
-                                <Label styleClass="section-title" text="Question Distribution" />
-
-                                <PieChart fx:id="answerPieChart" animated="true" labelsVisible="true" legendVisible="true" prefHeight="340" />
-                            </VBox>
-                        </HBox>
-
-                        <!-- Exam trend -->
-                        <VBox spacing="10" styleClass="chart-card">
-                            <Label styleClass="section-title" text="Exam Performance Trend" />
-
-                            <LineChart fx:id="examTrendChart" animated="true" createSymbols="true" legendVisible="false" prefHeight="320">
-
+                            <BarChart fx:id="topicBarChart" animated="false" legendVisible="false" prefHeight="340">
                                 <xAxis>
-                                    <CategoryAxis label="Exam" />
+                                    <CategoryAxis label="Topic" />
                                 </xAxis>
-
                                 <yAxis>
                                     <NumberAxis autoRanging="false" forceZeroInRange="true" label="Percentage" lowerBound="0" tickUnit="10" upperBound="100" />
                                 </yAxis>
-                            </LineChart>
+                            </BarChart>
                         </VBox>
 
-                        <!-- Topic table -->
-                        <VBox spacing="10" styleClass="table-card">
-                            <Label styleClass="section-title" text="Detailed Topic Analysis" />
+                        <VBox prefWidth="390" spacing="10" styleClass="chart-card">
 
-                            <TableView fx:id="topicTable" prefHeight="360">
+                            <Label styleClass="section-title" text="Question Distribution" />
 
-                                <columns>
-                                    <TableColumn fx:id="topicColumn" minWidth="170" text="Topic" />
-
-                                    <TableColumn fx:id="totalQuestionColumn" minWidth="85" text="Questions" />
-
-                                    <TableColumn fx:id="attemptedColumn" minWidth="85" text="Attempted" />
-
-                                    <TableColumn fx:id="correctColumn" minWidth="75" text="Correct" />
-
-                                    <TableColumn fx:id="wrongColumn" minWidth="75" text="Wrong" />
-
-                                    <TableColumn fx:id="marksColumn" minWidth="90" text="Marks" />
-
-                                    <TableColumn fx:id="percentageColumn" minWidth="100" text="Percentage" />
-
-                                    <TableColumn fx:id="remarkColumn" minWidth="150" text="Analysis" />
-                                </columns>
-
-                                <placeholder>
-                                    <Label text="No topic-wise result available" />
-                                </placeholder>
-                        <columnResizePolicy>
-                           <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-                        </columnResizePolicy>
-                            </TableView>
+                            <PieChart fx:id="answerPieChart" animated="false" labelsVisible="true" legendVisible="true" prefHeight="340" />
                         </VBox>
+                    </HBox>
 
-                        <!-- Written analysis -->
-                        <VBox spacing="10" styleClass="analysis-card">
-                            <Label styleClass="section-title" text="Performance Analysis" />
+                    <!-- Exam trend -->
+                    <VBox spacing="10" styleClass="chart-card">
+                        <Label styleClass="section-title" text="Exam Performance Trend" />
 
-                            <Separator />
+                        <LineChart fx:id="examTrendChart" animated="false" createSymbols="true" legendVisible="false" prefHeight="320">
+                            <xAxis>
+                                <CategoryAxis label="Exam" />
+                            </xAxis>
 
-                            <HBox spacing="16">
-                                <VBox spacing="6" HBox.hgrow="ALWAYS">
-                                    <Label styleClass="strength-heading" text="Strengths" />
-                                    <Label fx:id="strengthLabel" styleClass="analysis-text" text="No strong topics identified." wrapText="true" />
-                                </VBox>
-
-                                <VBox spacing="6" HBox.hgrow="ALWAYS">
-                                    <Label styleClass="weakness-heading" text="Learning Gaps" />
-                                    <Label fx:id="weaknessLabel" styleClass="analysis-text" text="No learning gaps identified." wrapText="true" />
-                                </VBox>
-                            </HBox>
-
-                            <Label styleClass="recommendation-heading" text="Recommendation" />
-
-                            <TextArea fx:id="recommendationArea" editable="false" prefRowCount="3" wrapText="true" />
-                        </VBox>
-                  <padding>
-                     <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
-                  </padding>
-
+                            <yAxis>
+                                <NumberAxis autoRanging="false" forceZeroInRange="true" label="Percentage" lowerBound="0" tickUnit="10" upperBound="100" />
+                            </yAxis>
+                        </LineChart>
                     </VBox>
-                </content>
-            </ScrollPane>
-        </VBox>
-    </children>
-</AnchorPane>
+
+                    <!-- Topic table -->
+                    <VBox spacing="10" styleClass="table-card">
+                        <Label styleClass="section-title" text="Detailed Topic Analysis" />
+
+                        <TableView fx:id="topicTable" prefHeight="360">
+
+                            <columns>
+                                <TableColumn fx:id="topicColumn" minWidth="170" text="Topic" />
+
+                                <TableColumn fx:id="totalQuestionColumn" minWidth="85" text="Questions" />
+
+                                <TableColumn fx:id="attemptedColumn" minWidth="85" text="Attempted" />
+
+                                <TableColumn fx:id="correctColumn" minWidth="75" text="Correct" />
+
+                                <TableColumn fx:id="wrongColumn" minWidth="75" text="Wrong" />
+
+                                <TableColumn fx:id="marksColumn" minWidth="90" text="Marks" />
+
+                                <TableColumn fx:id="percentageColumn" minWidth="100" text="Percentage" />
+
+                                <TableColumn fx:id="remarkColumn" minWidth="150" text="Analysis" />
+                            </columns>
+
+                            <placeholder>
+                                <Label text="No topic-wise result available" />
+                            </placeholder>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                            </columnResizePolicy>
+                        </TableView>
+                    </VBox>
+
+                    <!-- Written analysis -->
+                    <VBox spacing="10" styleClass="analysis-card">
+                        <Label styleClass="section-title" text="Performance Analysis" />
+
+                        <Separator />
+
+                        <HBox spacing="16">
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label styleClass="strength-heading" text="Strengths" />
+                                <Label fx:id="strengthLabel" styleClass="analysis-text" text="No strong topics identified." wrapText="true" />
+                            </VBox>
+
+                            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                                <Label styleClass="weakness-heading" text="Learning Gaps" />
+                                <Label fx:id="weaknessLabel" styleClass="analysis-text" text="No learning gaps identified." wrapText="true" />
+                            </VBox>
+                        </HBox>
+
+                        <Label styleClass="recommendation-heading" text="Recommendation" />
+
+                        <TextArea fx:id="recommendationArea" editable="false" prefRowCount="3" wrapText="true" />
+                    </VBox>
+                    <padding>
+                        <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+                    </padding>
+
+                </VBox>
+            </content>
+        </ScrollPane>
+    </VBox>
+</VBox>

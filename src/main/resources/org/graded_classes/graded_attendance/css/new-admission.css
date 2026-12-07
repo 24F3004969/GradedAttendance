@@ -1,25 +1,48 @@
-@import '../fonts/Fonts.css';
+@import "../fonts/Fonts.css";
 
-#body_pane{
-    -fx-background-color: #fafafa;
+
+/* Main pane */
+
+#body_pane {
+    -fx-background-color: -color-bg-default;
     -fx-background-radius: 10px;
+
+    -fx-border-color: -color-border-default;
     -fx-border-radius: 10px;
+    -fx-border-width: 1px;
 }
-#body_pane .label{
-    -fx-font-family: Gilroy-Bold;
+
+
+/* Labels inside main pane */
+
+#body_pane .label {
+    -fx-font-family: "Gilroy-Bold";
     -fx-font-size: 16px;
-    -fx-text-fill: #fafafa;
+    -fx-text-fill: -color-fg-default;
 }
-#body_new_pane{
-    -fx-background-color: #fafafa;
+
+
+/* Secondary pane */
+
+#body_new_pane {
+    -fx-background-color: -color-bg-default;
     -fx-background-radius: 10px;
+
+    -fx-border-color: -color-border-default;
     -fx-border-radius: 10px;
-    -fx-font-family: Gilroy-Medium;
+    -fx-border-width: 1px;
+
+    -fx-font-family: "Gilroy-Medium";
     -fx-font-size: 16px;
-    -fx-text-fill: black;
+    -fx-text-fill: -color-fg-default;
 }
-#blur_layer{
-    -fx-background-color: #80808030;
+
+
+/* Overlay layer */
+
+#blur_layer {
+    -fx-background-color: -color-bg-overlay;
     -fx-background-radius: 10px;
+
     -fx-border-radius: 10px;
 }

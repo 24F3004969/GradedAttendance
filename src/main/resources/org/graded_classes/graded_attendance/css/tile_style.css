@@ -17,3 +17,6 @@
 #base:pressed{
     -fx-opacity: 0.5;
 }
+.label{
+    -fx-text-fill: #000000;
+}

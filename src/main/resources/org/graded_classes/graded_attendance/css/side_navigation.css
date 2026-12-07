@@ -56,6 +56,11 @@
     -fx-icon-size: 24;
     -fx-icon-color: #1C75BC;
 }
+#setting .ikonli-font-icon {
+    -fx-icon-code: "mdi-settings";
+    -fx-icon-size: 24;
+    -fx-icon-color: #1C75BC;
+}
 .dialog-pane {
     -fx-background-color: transparent;
     -fx-max-width: Infinity;

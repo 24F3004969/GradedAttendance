@@ -63,7 +63,9 @@ public enum R {
     exam_preview("fxml/exam-preview.fxml"),
     omr_preview("fxml/omr-preview.fxml"),
     syllabus_anyliser("fxml/syllabus_analysis.fxml"),
-    student_performance_analysis("fxml/student-performance-analysis.fxml");
+    student_performance_analysis("fxml/student-performance-analysis.fxml"),
+    setting("fxml/settings-view.fxml"),
+    edit_seatingPlan("fxml/leaderboard/seating-plan-editor.fxml");
     private final String path;
 
     R(String path) {

@@ -15,486 +15,1041 @@
 <?import javafx.scene.text.Text?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<ScrollPane fitToWidth="true" stylesheets="@../css/search-field-look.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.quiz.ExamReport">
+<ScrollPane fx:id="reportScrollPane"
+            fitToWidth="true"
+            styleClass="report-scroll-pane"
+            stylesheets="@../css/search-field-look.css, @../css/exam_report.css"
+            xmlns="http://javafx.com/javafx/26"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.graded_classes.graded_attendance.controller.quiz.ExamReport">
+
    <content>
-      <VBox stylesheets="@../css/teaching_progress_view.css">
+      <VBox styleClass="report-page">
+
          <children>
-            <VBox prefHeight="641.0" prefWidth="879.0">
+            <VBox prefHeight="641.0"
+                  prefWidth="879.0"
+                  styleClass="report-content">
+
                <children>
-                  <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" style="-fx-border-color: rgba(0, 0, 0, 0.2);">
+
+                  <!-- ==================== HEADER ==================== -->
+
+                  <HBox alignment="CENTER_LEFT"
+                        prefHeight="100.0"
+                        prefWidth="200.0"
+                        styleClass="report-header">
+
                      <children>
-                        <VBox>
+                        <VBox spacing="2.0"
+                              styleClass="report-heading-box">
+
                            <children>
-                              <Label fx:id="today" text="16 May 2026">
+                              <Label fx:id="today"
+                                     text="16 May 2026"
+                                     styleClass="report-date">
+
                                  <font>
-                                    <Font name="System Bold" size="16.0" />
+                                    <Font name="System Bold"
+                                          size="16.0"/>
                                  </font>
                               </Label>
-                              <Label text="Exam Report">
+
+                              <Label text="Exam Report"
+                                     styleClass="report-title">
+
                                  <font>
-                                    <Font size="48.0" />
+                                    <Font size="48.0"/>
                                  </font>
+
                                  <graphic>
-                                    <FontIcon style="-fx-icon-code: bi-file-bar-graph-fill; -fx-icon-color: #1c75bc; -fx-icon-size: 48;" />
+                                    <FontIcon iconLiteral="bi-file-bar-graph-fill"
+                                              styleClass="report-title-icon"/>
                                  </graphic>
                               </Label>
                            </children>
                         </VBox>
-                        <HBox alignment="CENTER_RIGHT" spacing="10.0" HBox.hgrow="ALWAYS">
+
+                        <HBox alignment="CENTER_RIGHT"
+                              spacing="10.0"
+                              HBox.hgrow="ALWAYS"
+                              styleClass="report-actions">
+
                            <children>
-                              <Button mnemonicParsing="false" onAction="#generateReport" styleClass="accent" text="Generate Report">
+                              <Button fx:id="generateAllReportsButton"
+                                      mnemonicParsing="false"
+                                      onAction="#generateAllReports"
+                                      styleClass="accent"
+                                      text="Generate Report">
+
                                  <padding>
-                                    <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                                    <Insets bottom="10.0"
+                                            left="20.0"
+                                            right="20.0"
+                                            top="10.0"/>
                                  </padding>
+
                                  <graphic>
-                                    <FontIcon style="-fx-icon-code: gmi-file-download; -fx-icon-size: 18;" />
+                                    <FontIcon iconLiteral="gmi-file-download"
+                                              iconSize="18"/>
                                  </graphic>
                               </Button>
-                              <Button mnemonicParsing="false" onAction="#sendAllReport" styleClass="success" text="Send all report">
+
+                              <Button mnemonicParsing="false"
+                                      onAction="#sendAllReport"
+                                      styleClass="success"
+                                      text="Send all report">
+
                                  <padding>
-                                    <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                                    <Insets bottom="10.0"
+                                            left="20.0"
+                                            right="20.0"
+                                            top="10.0"/>
                                  </padding>
+
                                  <graphic>
-                                    <FontIcon style="-fx-icon-code: bi-share-fill; -fx-icon-size: 18;" />
+                                    <FontIcon iconLiteral="bi-share-fill"
+                                              iconSize="18"/>
                                  </graphic>
                               </Button>
                            </children>
+
                            <HBox.margin>
-                              <Insets right="20.0" />
+                              <Insets right="20.0"/>
                            </HBox.margin>
                         </HBox>
                      </children>
-                     <VBox.margin>
-                        <Insets />
-                     </VBox.margin>
+
                      <padding>
-                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                        <Insets bottom="5.0"
+                                left="5.0"
+                                right="5.0"
+                                top="5.0"/>
                      </padding>
                   </HBox>
-                  <HBox alignment="CENTER" VBox.vgrow="ALWAYS">
+
+                  <!-- ==================== SEARCH ==================== -->
+
+                  <HBox alignment="CENTER"
+                        styleClass="search-section"
+                        VBox.vgrow="ALWAYS">
+
                      <children>
-                        <SearchField fx:id="search" prefWidth="400.0" promptText="ED No. or Name">
-                           <HBox.margin>
-                              <Insets />
-                           </HBox.margin></SearchField>
+                        <SearchField fx:id="search"
+                                     prefWidth="400.0"
+                                     promptText="ED No. or Name"/>
                      </children>
+
                      <VBox.margin>
-                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                        <Insets bottom="15.0"
+                                left="15.0"
+                                right="15.0"
+                                top="15.0"/>
                      </VBox.margin>
                   </HBox>
-                  <VBox fx:id="report" VBox.vgrow="ALWAYS">
+
+                  <!-- ==================== REPORT ==================== -->
+
+                  <VBox fx:id="report"
+                        spacing="5.0"
+                        VBox.vgrow="ALWAYS">
+
                      <children>
-                        <HBox prefHeight="100.0" prefWidth="200.0" style="-fx-background-color: #fafafa; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5; -fx-background-radius: 5; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.12, -1.0, 2.0);">
+
+                        <!-- Student summary -->
+
+                        <HBox prefHeight="100.0"
+                              prefWidth="200.0"
+                              styleClass="student-summary-card">
+
                            <children>
-                              <HBox prefWidth="300.0" style="-fx-background-color: #fafafa;">
+                              <HBox prefWidth="300.0"
+                                    styleClass="student-profile">
+
                                  <children>
-                                    <StackPane maxHeight="80.0" maxWidth="80.0" minHeight="80.0" minWidth="80.0" style="-fx-background-color: #d3e0f7; -fx-background-radius: 50;">
+                                    <StackPane maxHeight="80.0"
+                                               maxWidth="80.0"
+                                               minHeight="80.0"
+                                               minWidth="80.0"
+                                               styleClass="student-avatar">
+
                                        <children>
-                                          <Text id="num" fx:id="avatar" strokeType="OUTSIDE" strokeWidth="0.0" text="UN" StackPane.alignment="CENTER">
+                                          <Text id="num"
+                                                fx:id="avatar"
+                                                strokeType="OUTSIDE"
+                                                strokeWidth="0.0"
+                                                text="UN"
+                                                styleClass="student-avatar-text"
+                                                StackPane.alignment="CENTER">
+
                                              <font>
-                                                <Font name="System Bold" size="33.0" />
+                                                <Font name="System Bold"
+                                                      size="33.0"/>
                                              </font>
                                           </Text>
                                        </children>
+
                                        <HBox.margin>
-                                          <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                          <Insets bottom="10.0"
+                                                  left="10.0"
+                                                  right="10.0"
+                                                  top="10.0"/>
                                        </HBox.margin>
                                     </StackPane>
-                                    <VBox HBox.hgrow="ALWAYS">
+
+                                    <VBox spacing="4.0"
+                                          HBox.hgrow="ALWAYS"
+                                          styleClass="student-details">
+
                                        <children>
-                                          <Label id="name" fx:id="name_class" text="Unkown">
+                                          <Label id="name"
+                                                 fx:id="name_class"
+                                                 text="Unknown"
+                                                 styleClass="student-name">
+
                                              <font>
-                                                <Font name="System Bold" size="16.0" />
+                                                <Font name="System Bold"
+                                                      size="16.0"/>
                                              </font>
                                           </Label>
-                                          <Label fx:id="class_of" text="---" />
-                                          <Label id="tel_id" fx:id="id_user" maxHeight="0.0" maxWidth="0.0" minHeight="0.0" minWidth="0.0" prefHeight="0.0" prefWidth="0.0" visible="false">
+
+                                          <Label fx:id="class_of"
+                                                 text="---"
+                                                 styleClass="student-secondary"/>
+
+                                          <Label id="tel_id"
+                                                 fx:id="id_user"
+                                                 maxHeight="0.0"
+                                                 maxWidth="0.0"
+                                                 minHeight="0.0"
+                                                 minWidth="0.0"
+                                                 prefHeight="0.0"
+                                                 prefWidth="0.0"
+                                                 visible="false">
+
                                              <font>
-                                                <Font name="System Bold" size="12.0" />
+                                                <Font name="System Bold"
+                                                      size="12.0"/>
                                              </font>
                                           </Label>
-                                          <Label fx:id="roll_no" text="---" />
+
+                                          <Label fx:id="roll_no"
+                                                 text="---"
+                                                 styleClass="student-secondary"/>
                                        </children>
+
                                        <HBox.margin>
-                                          <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                                          <Insets bottom="10.0"
+                                                  left="10.0"
+                                                  right="10.0"
+                                                  top="10.0"/>
                                        </HBox.margin>
                                     </VBox>
                                  </children>
                               </HBox>
-                              <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0" HBox.hgrow="ALWAYS">
+
+                              <!-- Overall percentage -->
+
+                              <HBox alignment="CENTER"
+                                    prefHeight="100.0"
+                                    prefWidth="200.0"
+                                    spacing="20.0"
+                                    HBox.hgrow="ALWAYS"
+                                    styleClass="summary-grid">
+
                                  <children>
-                                    <VBox alignment="CENTER" spacing="8.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2);" HBox.hgrow="ALWAYS">
+                                    <VBox alignment="CENTER"
+                                          spacing="8.0"
+                                          styleClass="summary-box"
+                                          HBox.hgrow="ALWAYS">
+
                                        <children>
-                                          <Label text="Overall Percentage">
+                                          <Label text="Overall Percentage"
+                                                 styleClass="summary-label">
+
                                              <font>
-                                                <Font name="System Bold" size="15.0" />
+                                                <Font name="System Bold"
+                                                      size="15.0"/>
                                              </font>
                                           </Label>
-                                          <RingProgressIndicator fx:id="allSubjectPercentage" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" minWidth="150.0" progress="0.0" />
-                                          <Label fx:id="totalRemark" text="---">
+
+                                          <RingProgressIndicator fx:id="allSubjectPercentage"
+                                                                 maxHeight="1.7976931348623157E308"
+                                                                 maxWidth="1.7976931348623157E308"
+                                                                 minHeight="150.0"
+                                                                 minWidth="150.0"
+                                                                 progress="0.0"
+                                                                 styleClass="overall-progress"/>
+
+                                          <Label fx:id="totalRemark"
+                                                 text="---"
+                                                 styleClass="summary-footer">
+
                                              <font>
-                                                <Font name="System Bold" size="14.0" />
+                                                <Font name="System Bold"
+                                                      size="14.0"/>
                                              </font>
                                           </Label>
                                        </children>
+
                                        <padding>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </padding>
                                     </VBox>
-                                    <VBox alignment="CENTER" spacing="10.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2);" HBox.hgrow="ALWAYS">
+
+                                    <!-- Total marks -->
+
+                                    <VBox alignment="CENTER"
+                                          spacing="10.0"
+                                          styleClass="summary-box"
+                                          HBox.hgrow="ALWAYS">
+
                                        <children>
-                                          <Label text="Total Marks">
+                                          <Label text="Total Marks"
+                                                 styleClass="summary-label">
+
                                              <font>
-                                                <Font name="System Bold" size="15.0" />
+                                                <Font name="System Bold"
+                                                      size="15.0"/>
                                              </font>
                                           </Label>
+
                                           <HBox alignment="CENTER">
                                              <children>
-                                                <Label fx:id="marks_obtain" text="---" textFill="#1c75bc">
+                                                <Label fx:id="marks_obtain"
+                                                       text="---"
+                                                       styleClass="marks-obtained">
+
                                                    <font>
-                                                      <Font name="System Bold" size="36.0" />
+                                                      <Font name="System Bold"
+                                                            size="36.0"/>
                                                    </font>
                                                 </Label>
-                                                <Label fx:id="total_marks" text="---">
+
+                                                <Label fx:id="total_marks"
+                                                       text="---"
+                                                       styleClass="marks-total">
+
                                                    <font>
-                                                      <Font name="System Bold" size="29.0" />
+                                                      <Font name="System Bold"
+                                                            size="29.0"/>
                                                    </font>
                                                 </Label>
                                              </children>
                                           </HBox>
-                                          <Label text="Obtained">
+
+                                          <Label text="Obtained"
+                                                 styleClass="summary-footer">
+
                                              <font>
-                                                <Font name="System Bold" size="15.0" />
+                                                <Font name="System Bold"
+                                                      size="15.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </VBox>
-                                    <VBox alignment="CENTER" spacing="10.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2);" HBox.hgrow="ALWAYS">
+
+                                    <!-- Grade -->
+
+                                    <VBox alignment="CENTER"
+                                          spacing="10.0"
+                                          styleClass="summary-box"
+                                          HBox.hgrow="ALWAYS">
+
                                        <children>
-                                          <Label text="Grade">
+                                          <Label text="Grade"
+                                                 styleClass="summary-label">
+
                                              <font>
-                                                <Font name="System Bold" size="15.0" />
+                                                <Font name="System Bold"
+                                                      size="15.0"/>
                                              </font>
                                           </Label>
-                                          <Label fx:id="grade" text="---" textFill="GREEN">
+
+                                          <Label fx:id="grade"
+                                                 text="---"
+                                                 styleClass="grade-value">
+
                                              <font>
-                                                <Font name="System Bold" size="29.0" />
+                                                <Font name="System Bold"
+                                                      size="29.0"/>
                                              </font>
                                           </Label>
-                                          <Label fx:id="overAllRemark" text="Excellent">
+
+                                          <Label fx:id="overAllRemark"
+                                                 text="Excellent"
+                                                 styleClass="summary-footer">
+
                                              <font>
-                                                <Font name="System Bold" size="15.0" />
+                                                <Font name="System Bold"
+                                                      size="15.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </VBox>
-                                    <VBox alignment="CENTER" spacing="10.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2);" HBox.hgrow="ALWAYS">
+
+                                    <!-- Rank -->
+
+                                    <VBox alignment="CENTER"
+                                          spacing="10.0"
+                                          styleClass="summary-box"
+                                          HBox.hgrow="ALWAYS">
+
                                        <children>
-                                          <Label text="Rank">
+                                          <Label text="Rank"
+                                                 styleClass="summary-label">
+
                                              <font>
-                                                <Font name="System Bold" size="15.0" />
+                                                <Font name="System Bold"
+                                                      size="15.0"/>
                                              </font>
                                           </Label>
-                                          <Label fx:id="rank" text="---" textFill="#1c75bc">
+
+                                          <Label fx:id="rank"
+                                                 text="---"
+                                                 styleClass="rank-value">
+
                                              <font>
-                                                <Font name="System Bold" size="29.0" />
+                                                <Font name="System Bold"
+                                                      size="29.0"/>
                                              </font>
                                           </Label>
-                                          <Label text="In Class">
+
+                                          <Label text="In Class"
+                                                 styleClass="summary-footer">
+
                                              <font>
-                                                <Font name="System Bold" size="15.0" />
+                                                <Font name="System Bold"
+                                                      size="15.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </VBox>
                                  </children>
+
                                  <HBox.margin>
-                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                    <Insets bottom="5.0"
+                                            left="5.0"
+                                            right="5.0"
+                                            top="5.0"/>
                                  </HBox.margin>
                               </HBox>
                            </children>
+
                            <padding>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              <Insets bottom="10.0"
+                                      left="10.0"
+                                      right="10.0"
+                                      top="10.0"/>
                            </padding>
+
                            <VBox.margin>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              <Insets bottom="10.0"
+                                      left="10.0"
+                                      right="10.0"
+                                      top="10.0"/>
                            </VBox.margin>
                         </HBox>
-                        <Label text="Student Performance">
+
+                        <Label text="Student Performance"
+                               styleClass="section-title">
+
                            <font>
-                              <Font name="System Bold" size="19.0" />
+                              <Font name="System Bold"
+                                    size="19.0"/>
                            </font>
+
                            <VBox.margin>
-                              <Insets bottom="5.0" left="10.0" right="5.0" top="5.0" />
+                              <Insets bottom="5.0"
+                                      left="10.0"
+                                      right="5.0"
+                                      top="5.0"/>
                            </VBox.margin>
                         </Label>
-                        <HBox fx:id="performanceLayer" alignment="CENTER_LEFT" spacing="10.0">
+
+                        <!-- ================= SUBJECT CARDS ================= -->
+
+                        <HBox fx:id="performanceLayer"
+                              alignment="CENTER_LEFT"
+                              spacing="10.0"
+                              styleClass="performance-layer">
+
                            <children>
-                              <VBox id="Math" fx:id="mathResult" alignment="CENTER" maxWidth="250.0" minWidth="250.0" onMouseClicked="#analysis" spacing="8.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.12, -1.0, 2.0);" HBox.hgrow="ALWAYS">
+
+                              <!-- Mathematics -->
+
+                              <VBox id="Math"
+                                    fx:id="mathResult"
+                                    alignment="CENTER"
+                                    maxWidth="250.0"
+                                    minWidth="250.0"
+                                    onMouseClicked="#analysis"
+                                    spacing="8.0"
+                                    styleClass="subject-card, math-card"
+                                    HBox.hgrow="ALWAYS">
+
                                  <children>
                                     <HBox>
                                        <children>
-                                          <Label graphicTextGap="10.0" text="Mathematics" textFill="#1c75bc">
+                                          <Label graphicTextGap="10.0"
+                                                 text="Mathematics"
+                                                 styleClass="subject-title, math-text">
+
                                              <graphic>
-                                                <StackPane style="-fx-background-color: #1c75bc; -fx-background-radius: 50;">
+                                                <StackPane styleClass="subject-icon-box, math-icon-box">
                                                    <children>
-                                                      <FontIcon style="-fx-icon-code: bi-calculator; -fx-icon-size: 28; -fx-icon-color: #fafafa;" />
+                                                      <FontIcon iconLiteral="bi-calculator"
+                                                                styleClass="subject-icon"/>
                                                    </children>
+
                                                    <padding>
-                                                      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                                      <Insets bottom="15.0"
+                                                              left="15.0"
+                                                              right="15.0"
+                                                              top="15.0"/>
                                                    </padding>
                                                 </StackPane>
                                              </graphic>
+
                                              <font>
-                                                <Font name="System Bold" size="14.0" />
+                                                <Font name="System Bold"
+                                                      size="14.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </HBox>
-                                    <RingProgressIndicator id="percentage" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" minWidth="150.0" progress="0.0" styleClass="math" />
-                                    <Label id="marks" text="----">
+
+                                    <RingProgressIndicator id="percentage"
+                                                           maxHeight="1.7976931348623157E308"
+                                                           maxWidth="1.7976931348623157E308"
+                                                           minHeight="150.0"
+                                                           minWidth="150.0"
+                                                           progress="0.0"
+                                                           styleClass="math"/>
+
+                                    <Label id="marks"
+                                           text="----"
+                                           styleClass="subject-marks">
+
                                        <font>
-                                          <Font size="16.0" />
+                                          <Font size="16.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
-                                    <Separator prefWidth="200.0" />
-                                    <Label id="garde" text="----" textFill="#1c75bc">
+
+                                    <Separator prefWidth="200.0"/>
+
+                                    <Label id="garde"
+                                           text="----"
+                                           styleClass="subject-grade, math-text">
+
                                        <font>
-                                          <Font name="System Bold" size="13.0" />
+                                          <Font name="System Bold"
+                                                size="13.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
                                  </children>
-                                 <HBox.margin>
-                                    <Insets />
-                                 </HBox.margin>
+
                                  <padding>
-                                    <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                                    <Insets bottom="10.0"
+                                            left="20.0"
+                                            right="20.0"
+                                            top="10.0"/>
                                  </padding>
                               </VBox>
-                              <VBox id="Physics" fx:id="physicsResult" alignment="CENTER" maxWidth="250.0" minWidth="250.0" onMouseClicked="#analysis" spacing="8.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.12, -1.0, 2.0);" HBox.hgrow="ALWAYS">
+
+                              <!-- Physics -->
+
+                              <VBox id="Physics"
+                                    fx:id="physicsResult"
+                                    alignment="CENTER"
+                                    maxWidth="250.0"
+                                    minWidth="250.0"
+                                    onMouseClicked="#analysis"
+                                    spacing="8.0"
+                                    styleClass="subject-card, physics-card"
+                                    HBox.hgrow="ALWAYS">
+
                                  <children>
                                     <HBox>
                                        <children>
-                                          <Label graphicTextGap="10.0" text="Physics" textFill="#10b981">
+                                          <Label graphicTextGap="10.0"
+                                                 text="Physics"
+                                                 styleClass="subject-title, physics-text">
+
                                              <graphic>
-                                                <StackPane style="-fx-background-color: #10B981; -fx-background-radius: 50;">
+                                                <StackPane styleClass="subject-icon-box, physics-icon-box">
                                                    <children>
-                                                      <FontIcon style="-fx-icon-code: mdi2a-atom; -fx-icon-size: 28; -fx-icon-color: #fafafa;" />
+                                                      <FontIcon iconLiteral="mdi2a-atom"
+                                                                styleClass="subject-icon"/>
                                                    </children>
+
                                                    <padding>
-                                                      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                                      <Insets bottom="15.0"
+                                                              left="15.0"
+                                                              right="15.0"
+                                                              top="15.0"/>
                                                    </padding>
                                                 </StackPane>
                                              </graphic>
+
                                              <font>
-                                                <Font name="System Bold" size="14.0" />
+                                                <Font name="System Bold"
+                                                      size="14.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </HBox>
-                                    <RingProgressIndicator id="percentage" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" minWidth="150.0" progress="0.0" styleClass="phy" />
-                                    <Label id="marks" text="----">
+
+                                    <RingProgressIndicator id="percentage"
+                                                           maxHeight="1.7976931348623157E308"
+                                                           maxWidth="1.7976931348623157E308"
+                                                           minHeight="150.0"
+                                                           minWidth="150.0"
+                                                           progress="0.0"
+                                                           styleClass="phy"/>
+
+                                    <Label id="marks"
+                                           text="----"
+                                           styleClass="subject-marks">
+
                                        <font>
-                                          <Font size="16.0" />
+                                          <Font size="16.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
-                                    <Separator prefWidth="200.0" />
-                                    <Label id="garde" text="----" textFill="#22c55e">
+
+                                    <Separator prefWidth="200.0"/>
+
+                                    <Label id="garde"
+                                           text="----"
+                                           styleClass="subject-grade, physics-text">
+
                                        <font>
-                                          <Font name="System Bold" size="13.0" />
+                                          <Font name="System Bold"
+                                                size="13.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
                                  </children>
+
                                  <padding>
-                                    <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                                    <Insets bottom="10.0"
+                                            left="20.0"
+                                            right="20.0"
+                                            top="10.0"/>
                                  </padding>
                               </VBox>
-                              <VBox id="Chemistry" fx:id="chemistryResult" alignment="CENTER" maxWidth="250.0" minWidth="250.0" onMouseClicked="#analysis" spacing="8.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.12, -1.0, 2.0);" HBox.hgrow="ALWAYS">
+
+                              <!-- Chemistry -->
+
+                              <VBox id="Chemistry"
+                                    fx:id="chemistryResult"
+                                    alignment="CENTER"
+                                    maxWidth="250.0"
+                                    minWidth="250.0"
+                                    onMouseClicked="#analysis"
+                                    spacing="8.0"
+                                    styleClass="subject-card, chemistry-card"
+                                    HBox.hgrow="ALWAYS">
+
                                  <children>
                                     <HBox>
                                        <children>
-                                          <Label graphicTextGap="10.0" text="Chemistry" textFill="#7c3aed">
+                                          <Label graphicTextGap="10.0"
+                                                 text="Chemistry"
+                                                 styleClass="subject-title, chemistry-text">
+
                                              <graphic>
-                                                <StackPane style="-fx-background-color: #7C3AED; -fx-background-radius: 50;">
+                                                <StackPane styleClass="subject-icon-box, chemistry-icon-box">
                                                    <children>
-                                                      <FontIcon style="-fx-icon-code: fa-flask; -fx-icon-size: 28; -fx-icon-color: #fafafa;" />
+                                                      <FontIcon iconLiteral="fa-flask"
+                                                                styleClass="subject-icon"/>
                                                    </children>
+
                                                    <padding>
-                                                      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                                      <Insets bottom="15.0"
+                                                              left="15.0"
+                                                              right="15.0"
+                                                              top="15.0"/>
                                                    </padding>
                                                 </StackPane>
                                              </graphic>
+
                                              <font>
-                                                <Font name="System Bold" size="14.0" />
+                                                <Font name="System Bold"
+                                                      size="14.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </HBox>
-                                    <RingProgressIndicator id="percentage" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" minWidth="150.0" progress="0.0" styleClass="chem" />
-                                    <Label id="marks" text="----">
+
+                                    <RingProgressIndicator id="percentage"
+                                                           maxHeight="1.7976931348623157E308"
+                                                           maxWidth="1.7976931348623157E308"
+                                                           minHeight="150.0"
+                                                           minWidth="150.0"
+                                                           progress="0.0"
+                                                           styleClass="chem"/>
+
+                                    <Label id="marks"
+                                           text="----"
+                                           styleClass="subject-marks">
+
                                        <font>
-                                          <Font size="16.0" />
+                                          <Font size="16.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
-                                    <Separator prefWidth="200.0" />
-                                    <Label id="garde" text="----" textFill="#3b82f6">
+
+                                    <Separator prefWidth="200.0"/>
+
+                                    <Label id="garde"
+                                           text="----"
+                                           styleClass="subject-grade, chemistry-text">
+
                                        <font>
-                                          <Font name="System Bold" size="13.0" />
+                                          <Font name="System Bold"
+                                                size="13.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
                                  </children>
+
                                  <padding>
-                                    <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                                    <Insets bottom="10.0"
+                                            left="20.0"
+                                            right="20.0"
+                                            top="10.0"/>
                                  </padding>
                               </VBox>
-                              <VBox id="Biology" fx:id="biologyResult" alignment="CENTER" maxWidth="250.0" minWidth="250.0" onMouseClicked="#analysis" spacing="8.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.12, -1.0, 2.0);" HBox.hgrow="ALWAYS">
+
+                              <!-- Biology -->
+
+                              <VBox id="Biology"
+                                    fx:id="biologyResult"
+                                    alignment="CENTER"
+                                    maxWidth="250.0"
+                                    minWidth="250.0"
+                                    onMouseClicked="#analysis"
+                                    spacing="8.0"
+                                    styleClass="subject-card, biology-card"
+                                    HBox.hgrow="ALWAYS">
+
                                  <children>
                                     <HBox>
                                        <children>
-                                          <Label graphicTextGap="10.0" text="Biology" textFill="#f59e0b">
+                                          <Label graphicTextGap="10.0"
+                                                 text="Biology"
+                                                 styleClass="subject-title, biology-text">
+
                                              <graphic>
-                                                <StackPane style="-fx-background-color: #F59E0B; -fx-background-radius: 50;">
+                                                <StackPane styleClass="subject-icon-box, biology-icon-box">
                                                    <children>
-                                                      <FontIcon style="-fx-icon-code: mdi-dna; -fx-icon-size: 28; -fx-icon-color: #fafafa;" />
+                                                      <FontIcon iconLiteral="mdi-dna"
+                                                                styleClass="subject-icon"/>
                                                    </children>
+
                                                    <padding>
-                                                      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                                      <Insets bottom="15.0"
+                                                              left="15.0"
+                                                              right="15.0"
+                                                              top="15.0"/>
                                                    </padding>
                                                 </StackPane>
                                              </graphic>
+
                                              <font>
-                                                <Font name="System Bold" size="14.0" />
+                                                <Font name="System Bold"
+                                                      size="14.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </HBox>
-                                    <RingProgressIndicator id="percentage" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" minWidth="150.0" progress="0.0" styleClass="bio" />
-                                    <Label id="marks" text="----">
+
+                                    <RingProgressIndicator id="percentage"
+                                                           maxHeight="1.7976931348623157E308"
+                                                           maxWidth="1.7976931348623157E308"
+                                                           minHeight="150.0"
+                                                           minWidth="150.0"
+                                                           progress="0.0"
+                                                           styleClass="bio"/>
+
+                                    <Label id="marks"
+                                           text="----"
+                                           styleClass="subject-marks">
+
                                        <font>
-                                          <Font size="16.0" />
+                                          <Font size="16.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
-                                    <Separator prefWidth="200.0" />
-                                    <Label id="garde" text="----" textFill="#22c55e">
+
+                                    <Separator prefWidth="200.0"/>
+
+                                    <Label id="garde"
+                                           text="----"
+                                           styleClass="subject-grade, biology-text">
+
                                        <font>
-                                          <Font name="System Bold" size="13.0" />
+                                          <Font name="System Bold"
+                                                size="13.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
                                  </children>
+
                                  <padding>
-                                    <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                                    <Insets bottom="10.0"
+                                            left="20.0"
+                                            right="20.0"
+                                            top="10.0"/>
                                  </padding>
                               </VBox>
-                              <VBox id="English" fx:id="englishResult" alignment="CENTER" maxWidth="250.0" minWidth="250.0" onMouseClicked="#analysis" spacing="8.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.12, -1.0, 2.0);" HBox.hgrow="ALWAYS">
+
+                              <!-- English -->
+
+                              <VBox id="English"
+                                    fx:id="englishResult"
+                                    alignment="CENTER"
+                                    maxWidth="250.0"
+                                    minWidth="250.0"
+                                    onMouseClicked="#analysis"
+                                    spacing="8.0"
+                                    styleClass="subject-card, english-card"
+                                    HBox.hgrow="ALWAYS">
+
                                  <children>
                                     <HBox>
                                        <children>
-                                          <Label graphicTextGap="10.0" text="English" textFill="#06b6d4">
+                                          <Label graphicTextGap="10.0"
+                                                 text="English"
+                                                 styleClass="subject-title, english-text">
+
                                              <graphic>
-                                                <StackPane style="-fx-background-color: #06B6D4; -fx-background-radius: 50;">
+                                                <StackPane styleClass="subject-icon-box, english-icon-box">
                                                    <children>
-                                                      <FontIcon style="-fx-icon-code: mdi2b-book-open-variant; -fx-icon-size: 28; -fx-icon-color: #fafafa;" />
+                                                      <FontIcon iconLiteral="mdi2b-book-open-variant"
+                                                                styleClass="subject-icon"/>
                                                    </children>
+
                                                    <padding>
-                                                      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                                                      <Insets bottom="15.0"
+                                                              left="15.0"
+                                                              right="15.0"
+                                                              top="15.0"/>
                                                    </padding>
                                                 </StackPane>
                                              </graphic>
+
                                              <font>
-                                                <Font name="System Bold" size="14.0" />
+                                                <Font name="System Bold"
+                                                      size="14.0"/>
                                              </font>
                                           </Label>
                                        </children>
                                     </HBox>
-                                    <RingProgressIndicator id="percentage" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="150.0" minWidth="150.0" progress="0.0" styleClass="eng" />
-                                    <Label id="marks" text="----">
+
+                                    <RingProgressIndicator id="percentage"
+                                                           maxHeight="1.7976931348623157E308"
+                                                           maxWidth="1.7976931348623157E308"
+                                                           minHeight="150.0"
+                                                           minWidth="150.0"
+                                                           progress="0.0"
+                                                           styleClass="eng"/>
+
+                                    <Label id="marks"
+                                           text="----"
+                                           styleClass="subject-marks">
+
                                        <font>
-                                          <Font size="16.0" />
+                                          <Font size="16.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
-                                    <Separator prefWidth="200.0" />
-                                    <Label id="garde" text="----" textFill="#2563eb">
+
+                                    <Separator prefWidth="200.0"/>
+
+                                    <Label id="garde"
+                                           text="----"
+                                           styleClass="subject-grade, english-text">
+
                                        <font>
-                                          <Font name="System Bold" size="13.0" />
+                                          <Font name="System Bold"
+                                                size="13.0"/>
                                        </font>
+
                                        <VBox.margin>
-                                          <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                          <Insets bottom="5.0"
+                                                  left="5.0"
+                                                  right="5.0"
+                                                  top="5.0"/>
                                        </VBox.margin>
                                     </Label>
                                  </children>
+
                                  <padding>
-                                    <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                                    <Insets bottom="10.0"
+                                            left="20.0"
+                                            right="20.0"
+                                            top="10.0"/>
                                  </padding>
                               </VBox>
                            </children>
+
                            <VBox.margin>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              <Insets bottom="10.0"
+                                      left="10.0"
+                                      right="10.0"
+                                      top="10.0"/>
                            </VBox.margin>
+
                            <padding>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              <Insets bottom="10.0"
+                                      left="10.0"
+                                      right="10.0"
+                                      top="10.0"/>
                            </padding>
                         </HBox>
-                        <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="20.0" style="-fx-background-color: #fafafa; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5; -fx-background-radius: 5; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 10, 0.12, -1.0, 2.0);">
+
+                        <!-- ==================== TEACHER REMARK ==================== -->
+
+                        <HBox alignment="CENTER_LEFT"
+                              prefHeight="100.0"
+                              prefWidth="200.0"
+                              spacing="20.0"
+                              styleClass="remark-card">
+
                            <VBox.margin>
-                              <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+                              <Insets bottom="10.0"
+                                      left="20.0"
+                                      right="20.0"
+                                      top="10.0"/>
                            </VBox.margin>
+
                            <children>
-                              <StackPane style="-fx-background-color: #1c75bc20; -fx-background-radius: 5;">
+                              <StackPane styleClass="remark-icon-box">
                                  <children>
-                                    <FontIcon style="-fx-icon-code: fa-star; -fx-icon-size: 36; -fx-icon-color: #1c75bc;" />
+                                    <FontIcon iconLiteral="fa-star"
+                                              styleClass="remark-icon"/>
                                  </children>
+
                                  <padding>
-                                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                                    <Insets bottom="5.0"
+                                            left="5.0"
+                                            right="5.0"
+                                            top="5.0"/>
                                  </padding>
                               </StackPane>
-                              <VBox prefHeight="200.0" prefWidth="100.0" HBox.hgrow="ALWAYS">
+
+                              <VBox prefHeight="200.0"
+                                    prefWidth="100.0"
+                                    spacing="8.0"
+                                    HBox.hgrow="ALWAYS">
+
                                  <children>
-                                    <Label text="Teacher's Remark">
+                                    <Label text="Teacher's Remark"
+                                           styleClass="remark-title">
+
                                        <font>
-                                          <Font name="System Bold" size="14.0" />
+                                          <Font name="System Bold"
+                                                size="14.0"/>
                                        </font>
                                     </Label>
-                                    <Label fx:id="remarks" text="-----" />
+
+                                    <Label fx:id="remarks"
+                                           text="-----"
+                                           wrapText="true"
+                                           styleClass="remark-text"/>
                                  </children>
                               </VBox>
                            </children>
+
                            <padding>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              <Insets bottom="10.0"
+                                      left="10.0"
+                                      right="10.0"
+                                      top="10.0"/>
                            </padding>
                         </HBox>
-                        <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="20.0">
+
+                        <!-- Footer icon -->
+
+                        <HBox alignment="CENTER"
+                              prefHeight="100.0"
+                              prefWidth="200.0"
+                              spacing="20.0">
+
                            <VBox.margin>
-                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                              <Insets bottom="10.0"
+                                      left="10.0"
+                                      right="10.0"
+                                      top="10.0"/>
                            </VBox.margin>
+
                            <children>
-                              <SVGImageView fx:id="icons" fitHeight="48.0" layoutX="520.0" layoutY="10.0" />
+                              <SVGImageView fx:id="icons"
+                                            fitHeight="48.0"
+                                            layoutX="520.0"
+                                            layoutY="10.0"/>
                            </children>
                         </HBox>
                      </children>

@@ -104,7 +104,7 @@ public class MainController implements Initializable {
         tooltip = new Tooltip(Formatter.format(selectedTab.getId()));
         Tooltip.install(selectedTab, tooltip);
         messageSender = new MessageSender(gradedDataLoader.databaseLoader, this, getToken());
-        studentDataLoader = new StudentDataLoader(gradedDataLoader.getStudentData());
+        studentDataLoader = new StudentDataLoader(gradedDataLoader.getStudentData(),gradedDataLoader);
         l1 = new Leaderboard(studentDataLoader, this);
         l2 = new SeatingPlan(getSeatingPlan());
         leaderboard = gradedFxmlLoader.createView(R.points_table, new PointsTable(studentDataLoader,
@@ -206,7 +206,7 @@ public class MainController implements Initializable {
             case "quizCreator" -> quizCreator;
             case "leaderboard" -> leaderboard;
             case "syllabus" -> gradedFxmlLoader.createView(R.syllabus_anyliser);
-            /* case "setting" -> gradedFxmlLoader.createView(R.quiz_taker);*/
+            case "setting" -> gradedFxmlLoader.createView(R.setting,new SettingsController());
             default -> null;
         };
     }

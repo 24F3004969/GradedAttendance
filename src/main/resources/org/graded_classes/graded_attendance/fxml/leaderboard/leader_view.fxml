@@ -1,190 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.effect.DropShadow?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.paint.Color?>
-<?import javafx.scene.text.Font?>
 
-<HBox alignment="CENTER_LEFT" maxHeight="100.0" minHeight="130.0" prefHeight="100.0" spacing="20.0" style="-fx-background-color: #1d1d37; -fx-background-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.leaderboard.LeaderView">
-   <children>
-      <Label fx:id="no" text="4" textFill="#f8f8f8">
-         <font>
-            <Font name="☞Gilroy-Bold" size="20.0" />
-         </font>
-         <HBox.margin>
-            <Insets left="20.0" />
-         </HBox.margin>
-      </Label>
-      <ImageView fx:id="img" fitHeight="55.0" fitWidth="54.0" pickOnBounds="true" preserveRatio="true">
-         <effect>
-            <DropShadow>
-               <color>
-                  <Color red="0.09803921729326248" green="0.29411765933036804" blue="0.843137264251709" />
-               </color>
-            </DropShadow>
-         </effect>
-         <image>
-            <Image url="@../../icons/leaderboard/nova_strike.png" />
-         </image>
-      </ImageView>
-      <VBox alignment="CENTER_LEFT" spacing="3.0">
-         <children>
-            <Label fx:id="titleOfStudents" text="Nova Strike" textFill="#f8f8f8">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="20.0" />
-               </font>
-            </Label>
-            <Label fx:id="name" text="Rashid Khan" textFill="#f8f8f8">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="14.0" />
-               </font>
-            </Label>
-            <Label fx:id="classNo" text="Class X" textFill="#f8f8f8">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="14.0" />
-               </font>
-            </Label>
-         </children>
-      </VBox>
-      <VBox alignment="CENTER_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0" HBox.hgrow="ALWAYS">
-         <children>
-            <Label fx:id="point" text="150" textFill="#f8f8f8">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="20.0" />
-               </font>
-               <VBox.margin>
-                  <Insets right="20.0" />
-               </VBox.margin>
-            </Label>
-            <Label fx:id="level" text="Level 88" textFill="AQUA">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="14.0" />
-               </font>
-               <VBox.margin>
-                  <Insets right="20.0" />
-               </VBox.margin>
-            </Label>
-            <HBox alignment="CENTER_RIGHT" spacing="5.0">
-               <children>
-                  <VBox alignment="TOP_RIGHT">
-                     <children>
-                        <VBox alignment="CENTER" maxHeight="20.0" maxWidth="25.0" minHeight="14.0" minWidth="12.0" prefHeight="14.0" prefWidth="12.0" style="-fx-background-color: cyan; -fx-background-radius: 10;">
-                           <children>
-                              <Label text="x20">
-                                 <font>
-                                    <Font name="System Bold" size="8.0" />
-                                 </font>
-                              </Label>
-                           </children>
-                        </VBox>
-                        <ImageView fitHeight="34.0" fitWidth="39.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/leaderboard/Asset%209@4x.png" />
-                           </image>
-                        </ImageView>
-                     </children>
-                  </VBox>
-                  <VBox alignment="TOP_RIGHT">
-                     <children>
-                        <VBox alignment="CENTER" maxHeight="20.0" maxWidth="25.0" minHeight="14.0" minWidth="12.0" prefHeight="14.0" prefWidth="12.0" style="-fx-background-color: cyan; -fx-background-radius: 10;">
-                           <children>
-                              <Label text="x2">
-                                 <font>
-                                    <Font name="System Bold" size="8.0" />
-                                 </font>
-                              </Label>
-                           </children>
-                        </VBox>
-                        <ImageView fitHeight="34.0" fitWidth="39.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/leaderboard/Asset%206@4x.png" />
-                           </image>
-                        </ImageView>
-                     </children>
-                  </VBox>
-                  <VBox alignment="TOP_RIGHT">
-                     <children>
-                        <VBox alignment="CENTER" maxHeight="20.0" maxWidth="25.0" minHeight="14.0" minWidth="12.0" prefHeight="14.0" prefWidth="12.0" style="-fx-background-color: cyan; -fx-background-radius: 10;">
-                           <children>
-                              <Label text="x8">
-                                 <font>
-                                    <Font name="Gilroy-Bold" size="8.0" />
-                                 </font>
-                              </Label>
-                           </children>
-                        </VBox>
-                        <ImageView fitHeight="34.0" fitWidth="39.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/leaderboard/Asset%205@4x.png" />
-                           </image>
-                        </ImageView>
-                     </children>
-                  </VBox>
-                  <VBox alignment="TOP_RIGHT">
-                     <children>
-                        <VBox alignment="CENTER" maxHeight="20.0" maxWidth="25.0" minHeight="14.0" minWidth="12.0" prefHeight="14.0" prefWidth="12.0" style="-fx-background-color: cyan; -fx-background-radius: 10;">
-                           <children>
-                              <Label text="x30">
-                                 <font>
-                                    <Font name="System Bold" size="8.0" />
-                                 </font>
-                              </Label>
-                           </children>
-                        </VBox>
-                        <ImageView fitHeight="34.0" fitWidth="39.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/leaderboard/Asset%207@4x.png" />
-                           </image>
-                        </ImageView>
-                     </children>
-                  </VBox>
-                  <VBox alignment="TOP_RIGHT">
-                     <children>
-                        <VBox alignment="CENTER" maxHeight="20.0" maxWidth="25.0" minHeight="14.0" minWidth="12.0" prefHeight="14.0" prefWidth="12.0" style="-fx-background-color: cyan; -fx-background-radius: 10;">
-                           <children>
-                              <Label text="x12">
-                                 <font>
-                                    <Font name="System Bold" size="8.0" />
-                                 </font>
-                              </Label>
-                           </children>
-                        </VBox>
-                        <ImageView fitHeight="34.0" fitWidth="39.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/leaderboard/Asset%202@4x.png" />
-                           </image>
-                        </ImageView>
-                     </children>
-                  </VBox>
-                  <VBox alignment="TOP_RIGHT">
-                     <children>
-                        <VBox alignment="CENTER" maxHeight="20.0" maxWidth="25.0" minHeight="14.0" minWidth="12.0" prefHeight="14.0" prefWidth="12.0" style="-fx-background-color: cyan; -fx-background-radius: 10;">
-                           <children>
-                              <Label text="x10">
-                                 <font>
-                                    <Font name="System Bold" size="8.0" />
-                                 </font>
-                              </Label>
-                           </children>
-                        </VBox>
-                        <ImageView fitHeight="34.0" fitWidth="39.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/leaderboard/Asset%208@4x.png" />
-                           </image>
-                        </ImageView>
-                     </children>
-                  </VBox>
-               </children>
-               <VBox.margin>
-                  <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-               </VBox.margin>
-            </HBox>
-         </children>
-      </VBox>
-   </children>
+<HBox fx:id="rootCard" alignment="CENTER_LEFT" maxHeight="96.0" minHeight="96.0" prefHeight="96.0" spacing="14.0" styleClass="leader-card" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.leaderboard.LeaderView">
+
+   <padding>
+      <Insets bottom="14.0" left="16.0" right="18.0" top="14.0" />
+   </padding>
+
+   <!-- Rank -->
+   <StackPane maxHeight="46.0" maxWidth="46.0" minHeight="46.0" minWidth="46.0" prefHeight="46.0" prefWidth="46.0" styleClass="rank-container">
+
+      <Label fx:id="no" styleClass="rank-number" text="4" />
+   </StackPane>
+
+   <!-- Student initials -->
+   <StackPane maxHeight="52.0" maxWidth="52.0" minHeight="52.0" minWidth="52.0" prefHeight="52.0" prefWidth="52.0" styleClass="student-avatar">
+
+      <Label fx:id="initialsLabel" styleClass="avatar-initials" text="RK" />
+   </StackPane>
+
+   <!-- Student information -->
+   <VBox alignment="CENTER_LEFT" spacing="5.0" HBox.hgrow="ALWAYS">
+
+      <Label fx:id="name" maxWidth="1.7976931348623157E308" styleClass="student-name" text="Rashid Khan" />
+
+      <HBox alignment="CENTER_LEFT" spacing="7.0">
+         <Label fx:id="classNo" styleClass="class-badge" text="Class X" />
+
+         <Label styleClass="detail-separator" />
+      </HBox>
+
+      <ProgressBar fx:id="scoreProgress" maxWidth="220.0" prefHeight="5.0" prefWidth="220.0" progress="0.75" styleClass="score-progress" />
+   </VBox>
+
+   <Region minWidth="10.0" HBox.hgrow="ALWAYS" />
+
+   <!-- Score -->
+   <VBox alignment="CENTER_RIGHT" minWidth="100.0" spacing="4.0">
+
+      <HBox alignment="CENTER_RIGHT" spacing="4.0">
+         <Label fx:id="point" styleClass="point-value" text="150" />
+
+         <Label styleClass="point-unit" text="PTS" />
+      </HBox>
+
+      <Label fx:id="percentageLabel" styleClass="percentage-label" text="75.0%" />
+
+      <Label fx:id="level" styleClass="level-badge" text="Level 1" />
+   </VBox>
+   <stylesheets>
+      <URL value="@../../css/leaderboard/leader-view.css" />
+   </stylesheets>
+
 </HBox>

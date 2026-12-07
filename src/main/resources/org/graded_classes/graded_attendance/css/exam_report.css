@@ -1,0 +1,325 @@
+/* ============================================================
+   EXAM REPORT
+   AtlantaFX-compatible custom page styling
+
+   Standard Button, ScrollPane, Separator and SearchField styling
+   remains controlled by AtlantaFX.
+   ============================================================ */
+
+
+/* ============================================================
+   ROOT AND SCROLL PANE
+   ============================================================ */
+
+.report-scroll-pane {
+    -fx-background-color: -color-bg-default;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.report-scroll-pane > .viewport {
+    -fx-background-color: -color-bg-default;
+}
+
+.report-page,
+.report-content {
+    -fx-background-color: -color-bg-default;
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.report-header {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.report-date {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.report-title {
+    -fx-text-fill: -color-fg-default;
+    -fx-graphic-text-gap: 14px;
+}
+
+.report-title-icon {
+    -fx-icon-color: -color-accent-fg;
+    -fx-icon-size: 48px;
+}
+
+
+/* ============================================================
+   SEARCH
+   ============================================================ */
+
+.search-section {
+    -fx-background-color: -color-bg-default;
+}
+
+
+/* ============================================================
+   COMMON CARDS
+   ============================================================ */
+
+.student-summary-card,
+.subject-card,
+.remark-card {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 6px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+}
+
+
+/* ============================================================
+   STUDENT PROFILE
+   ============================================================ */
+
+.student-profile {
+    -fx-background-color: -color-bg-default;
+}
+
+.student-avatar {
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 50%;
+}
+
+.student-avatar-text {
+    -fx-fill: -color-accent-fg;
+}
+
+.student-name {
+    -fx-text-fill: -color-fg-default;
+}
+
+.student-secondary {
+    -fx-text-fill: -color-fg-muted;
+}
+
+
+/* ============================================================
+   SUMMARY AREA
+   ============================================================ */
+
+.summary-box {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 6px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1px;
+}
+
+.summary-label {
+    -fx-text-fill: -color-fg-default;
+}
+
+.summary-footer {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.marks-obtained,
+.rank-value {
+    -fx-text-fill: -color-accent-fg;
+}
+
+.marks-total {
+    -fx-text-fill: -color-fg-default;
+}
+
+.grade-value {
+    -fx-text-fill: -color-success-fg;
+}
+
+
+/* ============================================================
+   SECTION TITLE
+   ============================================================ */
+
+.section-title {
+    -fx-text-fill: -color-fg-default;
+}
+
+
+/* ============================================================
+   PERFORMANCE LAYER
+   ============================================================ */
+
+.performance-layer {
+    -fx-background-color: -color-bg-default;
+}
+
+.subject-card {
+    -fx-cursor: hand;
+}
+
+.subject-card:hover {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-accent-muted;
+}
+
+.subject-title {
+    -fx-font-weight: bold;
+}
+
+.subject-icon-box {
+    -fx-background-radius: 50%;
+}
+
+.subject-icon {
+    -fx-icon-size: 28px;
+    -fx-icon-color: white;
+}
+
+.subject-marks {
+    -fx-text-fill: -color-fg-default;
+}
+
+.subject-grade {
+    -fx-font-weight: bold;
+}
+
+
+/* ============================================================
+   SUBJECT COLOURS
+   ============================================================ */
+
+/* Mathematics */
+
+.math-text {
+    -fx-text-fill: #1c75bc;
+}
+
+.math-icon-box {
+    -fx-background-color: #1c75bc;
+}
+
+.math {
+    -fx-progress-color: #1c75bc;
+}
+
+
+/* Physics */
+
+.physics-text {
+    -fx-text-fill: #10b981;
+}
+
+.physics-icon-box {
+    -fx-background-color: #10b981;
+}
+
+.phy {
+    -fx-progress-color: #10b981;
+}
+
+
+/* Chemistry */
+
+.chemistry-text {
+    -fx-text-fill: #7c3aed;
+}
+
+.chemistry-icon-box {
+    -fx-background-color: #7c3aed;
+}
+
+.chem {
+    -fx-progress-color: #7c3aed;
+}
+
+
+/* Biology */
+
+.biology-text {
+    -fx-text-fill: #f59e0b;
+}
+
+.biology-icon-box {
+    -fx-background-color: #f59e0b;
+}
+
+.bio {
+    -fx-progress-color: #f59e0b;
+}
+
+
+/* English */
+
+.english-text {
+    -fx-text-fill: #06b6d4;
+}
+
+.english-icon-box {
+    -fx-background-color: #06b6d4;
+}
+
+.eng {
+    -fx-progress-color: #06b6d4;
+}
+
+
+/* ============================================================
+   OVERALL PROGRESS
+   ============================================================ */
+
+.overall-progress {
+    -fx-progress-color: -color-accent-emphasis;
+}
+
+
+/* ============================================================
+   TEACHER REMARK
+   ============================================================ */
+
+.remark-icon-box {
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-radius: 6px;
+}
+
+.remark-icon {
+    -fx-icon-size: 36px;
+    -fx-icon-color: -color-accent-fg;
+}
+
+.remark-title {
+    -fx-text-fill: -color-fg-default;
+}
+
+.remark-text {
+    -fx-text-fill: -color-fg-muted;
+}
+
+
+/* ============================================================
+   ICONS INSIDE ATLANTAFX BUTTONS
+   ============================================================ */
+
+.button .ikonli-font-icon {
+    -fx-icon-color: -color-fg-emphasis;
+}
+
+
+/* ============================================================
+   SCROLL BAR
+   Let AtlantaFX provide its normal style.
+   ============================================================ */
+
+.report-scroll-pane > .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+
+/* ============================================================
+   DARK THEME SAFETY
+
+   No hard-coded white card backgrounds are used. Standard card
+   surfaces therefore follow PrimerLight, PrimerDark and other
+   AtlantaFX themes automatically.
+   ============================================================ */

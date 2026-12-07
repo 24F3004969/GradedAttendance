@@ -1,6 +1,731 @@
+/* =========================================================
+   DASHBOARD
+   Single AtlantaFX-compatible stylesheet
+   dashboard-style.css
+   ========================================================= */
+
+
+/* =========================================================
+   ROOT DASHBOARD
+   ========================================================= */
+
+.root {
+    -fx-font-family: "Inter", "Segoe UI", "Arial", sans-serif;
+    -fx-background-color: -color-bg-default;
+    -fx-text-fill: -color-fg-default;
+}
+
+.dashboard-root {
+    -fx-padding: 5px;
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 5px;
+}
+
+
+/* =========================================================
+   GENERAL TEXT
+   ========================================================= */
+
+.label {
+    -fx-text-fill: -color-fg-default;
+}
+
+.dashboard-date {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.dashboard-title {
+    -fx-font-size: 42px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.section-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.performance-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+
+/* =========================================================
+   SEARCH CONTAINER
+   Current FXML id="search1"
+   ========================================================= */
+
+#search1 {
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-max-height: 42px;
+
+    -fx-padding: 4px 10px;
+    -fx-spacing: 6px;
+    -fx-alignment: center-left;
+
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 50px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 50px;
+}
+
+#search1:hover {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-muted;
+}
+
+#search1:focused-within {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-emphasis;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            -color-accent-muted,
+            7,
+            0.10,
+            0,
+            0
+    );
+}
+
+
+/* =========================================================
+   SEARCH TEXT FIELD
+   FXML fx:id="filterText"
+   ========================================================= */
+
+#filterText {
+    -fx-min-height: 34px;
+    -fx-pref-height: 34px;
+
+    -fx-padding: 5px 4px;
+
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+
+    -fx-text-fill: -color-fg-default;
+    -fx-prompt-text-fill: -color-fg-muted;
+
+    -fx-font-size: 13px;
+}
+
+#filterText:hover,
+#filterText:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-effect: null;
+}
+
+
+/* =========================================================
+   GENERAL TEXT FIELD
+   ========================================================= */
+
+.text-field {
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+
+    -fx-padding: 7px 14px;
+
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 50px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 50px;
+
+    -fx-text-fill: -color-fg-default;
+    -fx-prompt-text-fill: -color-fg-muted;
+
+    -fx-font-size: 13px;
+}
+
+.text-field:hover {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-muted;
+}
+
+.text-field:focused {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-emphasis;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            -color-accent-muted,
+            7,
+            0.10,
+            0,
+            0
+    );
+}
+
+
+/* =========================================================
+   CONTENT PANELS / CARDS
+   Replace repeated id="root_box" with:
+   styleClass="dashboard-panel"
+   ========================================================= */
+
+.dashboard-panel {
+    -fx-padding: 14px;
+    -fx-spacing: 12px;
+
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.14),
+            10,
+            0.06,
+            0,
+            2
+    );
+}
+
+/*
+ * Temporary compatibility with your existing FXML.
+ * Change repeated id="root_box" to styleClass="dashboard-panel".
+ */
 #root_box {
-    -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0.12, -1.0, 2.0);
-    -fx-background-color: #fafafa;
+    -fx-padding: 14px;
+    -fx-spacing: 12px;
+
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.14),
+            10,
+            0.06,
+            0,
+            2
+    );
+}
+
+
+/* =========================================================
+   ACTIVITY PANELS
+   ========================================================= */
+
+.activity-panel {
+    -fx-min-height: 200px;
+    -fx-padding: 16px;
+    -fx-spacing: 16px;
+
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+}
+
+.activity-panel .label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-default;
+}
+
+.activity-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.activity-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-fg-default;
+}
+
+
+/* =========================================================
+   SUMMARY CARDS
+   Apply styleClass="summary-card" to each statistics VBox.
+   Add a color class such as card-blue or card-purple.
+   ========================================================= */
+
+.summary-card {
+    -fx-min-width: 280px;
+    -fx-pref-width: 300px;
+
+    -fx-min-height: 117px;
+    -fx-pref-height: 117px;
+
+    -fx-padding: 12px 18px;
+
+    -fx-background-color: -color-accent-subtle;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: -color-accent-muted;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.16),
+            10,
+            0.08,
+            0,
+            2
+    );
+
+    -fx-cursor: hand;
+}
+
+.summary-card:hover {
+    -fx-translate-y: -1px;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.22),
+            14,
+            0.10,
+            0,
+            4
+    );
+}
+
+.summary-card .label {
+    -fx-text-fill: white;
+}
+
+.summary-card .ikonli-font-icon {
+    -fx-icon-color: white;
+    -fx-fill: white;
+}
+
+.summary-card-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.summary-card-value {
+    -fx-font-size: 31px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.summary-card-icon {
+    -fx-icon-color: white;
+    -fx-fill: white;
+    -fx-opacity: 0.58;
+}
+
+.card-divider {
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+
+    -fx-background-color: rgba(255, 255, 255, 0.32);
+}
+
+
+/* =========================================================
+   SUMMARY CARD COLORS
+   ========================================================= */
+
+.card-blue {
+    -fx-background-color: #1c75bc;
+    -fx-border-color: derive(#1c75bc, 18%);
+}
+
+.card-purple {
+    -fx-background-color: #7469d8;
+    -fx-border-color: derive(#7469d8, 18%);
+}
+
+.card-orange {
+    -fx-background-color: #e6923e;
+    -fx-border-color: derive(#e6923e, 18%);
+}
+
+.card-cyan {
+    -fx-background-color: #398da8;
+    -fx-border-color: derive(#398da8, 18%);
+}
+
+.card-green {
+    -fx-background-color: #349784;
+    -fx-border-color: derive(#349784, 18%);
+}
+
+.card-indigo {
+    -fx-background-color: #3c5f9d;
+    -fx-border-color: derive(#3c5f9d, 18%);
+}
+
+
+/* =========================================================
+   TILE PANE
+   ========================================================= */
+
+.dashboard-tiles {
+    -fx-hgap: 20px;
+    -fx-vgap: 20px;
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+
+/* =========================================================
+   CHART CONTAINER
+   ========================================================= */
+
+.chart-panel {
+    -fx-padding: 16px;
+    -fx-spacing: 12px;
+
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 10px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.14),
+            10,
+            0.06,
+            0,
+            2
+    );
+}
+
+
+/* =========================================================
+   CHARTS
+   ========================================================= */
+
+.chart {
+    -fx-padding: 10px;
+    -fx-background-color: transparent;
+    -fx-legend-side: bottom;
+}
+
+.chart-content {
+    -fx-padding: 8px;
+}
+
+.chart-title {
+    -fx-padding: 0 0 10px 0;
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 10px 0 0 0;
+}
+
+.chart-legend-item {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-vertical-grid-lines {
+    -fx-stroke: -color-border-muted;
+    -fx-stroke-width: 1px;
+    -fx-opacity: 0.45;
+}
+
+.chart-horizontal-grid-lines {
+    -fx-stroke: -color-border-muted;
+    -fx-stroke-width: 1px;
+    -fx-opacity: 0.45;
+}
+
+.chart-alternative-row-fill {
+    -fx-fill: transparent;
+    -fx-stroke: transparent;
+}
+
+.chart-alternative-column-fill {
+    -fx-fill: transparent;
+    -fx-stroke: transparent;
+}
+
+
+/* =========================================================
+   CHART AXES
+   ========================================================= */
+
+.axis {
+    -fx-tick-label-fill: -color-fg-muted;
+    -fx-tick-label-font-size: 11px;
+}
+
+.axis-label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.axis-tick-mark {
+    -fx-stroke: -color-border-default;
+}
+
+.axis-minor-tick-mark {
+    -fx-stroke: -color-border-muted;
+}
+
+.axis .axis-line {
+    -fx-stroke: -color-border-default;
+}
+
+
+/* =========================================================
+   BAR CHART
+   ========================================================= */
+
+.bar-chart .default-color0.chart-bar {
+    -fx-bar-fill: -color-accent-emphasis;
+    -fx-background-radius: 5px 5px 0 0;
+}
+
+.bar-chart .default-color1.chart-bar {
+    -fx-bar-fill: -color-success-emphasis;
+    -fx-background-radius: 5px 5px 0 0;
+}
+
+.bar-chart .chart-bar:hover {
+    -fx-opacity: 0.82;
+}
+
+
+/* =========================================================
+   LINE CHART
+   ========================================================= */
+
+.line-chart .chart-series-line {
+    -fx-stroke-width: 2.5px;
+}
+
+.line-chart .default-color0.chart-series-line {
+    -fx-stroke: -color-accent-emphasis;
+}
+
+.line-chart .default-color1.chart-series-line {
+    -fx-stroke: -color-success-emphasis;
+}
+
+.line-chart .default-color0.chart-line-symbol {
+    -fx-background-color:
+            -color-accent-emphasis,
+            -color-bg-default;
+
+    -fx-background-insets: 0, 3px;
+    -fx-background-radius: 7px;
+    -fx-padding: 5px;
+}
+
+.line-chart .default-color1.chart-line-symbol {
+    -fx-background-color:
+            -color-success-emphasis,
+            -color-bg-default;
+
+    -fx-background-insets: 0, 3px;
+    -fx-background-radius: 7px;
+    -fx-padding: 5px;
+}
+
+.line-chart .chart-line-symbol:hover {
+    -fx-padding: 7px;
+}
+
+
+/* =========================================================
+   AREA CHART
+   ========================================================= */
+
+.area-chart .chart-series-area-line {
+    -fx-stroke-width: 2.5px;
+}
+
+.area-chart .default-color0.chart-series-area-line {
+    -fx-stroke: -color-accent-emphasis;
+}
+
+.area-chart .default-color0.chart-series-area-fill {
+    -fx-fill: -color-accent-subtle;
+    -fx-opacity: 0.55;
+}
+
+.area-chart .default-color1.chart-series-area-line {
+    -fx-stroke: -color-success-emphasis;
+}
+
+.area-chart .default-color1.chart-series-area-fill {
+    -fx-fill: -color-success-subtle;
+    -fx-opacity: 0.50;
+}
+
+.area-chart .default-color0.chart-line-symbol {
+    -fx-background-color:
+            -color-accent-emphasis,
+            -color-bg-default;
+
+    -fx-background-insets: 0, 3px;
+    -fx-background-radius: 7px;
+    -fx-padding: 5px;
+}
+
+
+/* =========================================================
+   SEPARATOR
+   ========================================================= */
+
+.separator {
+    -fx-padding: 0 6px;
+}
+
+.separator .line {
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px 0 0 0;
+}
+
+.separator:vertical .line {
+    -fx-border-color: transparent transparent transparent -color-border-default;
+    -fx-border-width: 0 0 0 1px;
+}
+
+
+/* =========================================================
+   SCROLL PANE
+   ========================================================= */
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10px;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10px;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -color-border-default;
+    -fx-background-insets: 2px;
+    -fx-background-radius: 6px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -color-fg-subtle;
+}
+
+.scroll-bar .thumb:pressed {
+    -fx-background-color: -color-fg-muted;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+
+    -fx-min-height: 0;
+    -fx-pref-height: 0;
+    -fx-max-height: 0;
+
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+
+/* =========================================================
+   TOOLTIP
+   ========================================================= */
+
+.tooltip {
+    -fx-padding: 7px 10px;
+
+    -fx-background-color: -color-bg-emphasis;
+    -fx-background-radius: 6px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-width: 1px;
+    -fx-border-radius: 6px;
+
+    -fx-text-fill: -color-fg-on-emphasis;
+    -fx-font-size: 12px;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.22),
+            8,
+            0.08,
+            0,
+            2
+    );
+}
+
+
+/* =========================================================
+   DISABLED STATE
+   ========================================================= */
+
+.text-field:disabled,
+.summary-card:disabled,
+.chart:disabled {
+    -fx-opacity: 0.55;
 }

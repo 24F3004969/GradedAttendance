@@ -17,159 +17,184 @@
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<VBox maxHeight="600.0" maxWidth="1000.0" minHeight="600.0" minWidth="1000.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.fee.FeeReport">
-   <HBox>
-      <VBox>
-         <HBox.margin>
-            <Insets left="10.0" top="10.0" />
-         </HBox.margin>
-         <Label fx:id="current_date" text="06 Mar, 2026">
-            <font>
-               <Font name="☞Gilroy-Bold" size="14.0" />
-            </font>
-         </Label>
-         <Label text="Fee Report">
-            <font>
-               <Font name="☞Gilroy-Bold" size="42.0" />
-            </font>
-         </Label>
-      </VBox>
-      <HBox alignment="CENTER_RIGHT" spacing="5.0" HBox.hgrow="ALWAYS">
-         <HBox.margin>
-            <Insets right="5.0" />
-         </HBox.margin>
-         <padding>
-            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-         </padding>
-         <VBox maxHeight="80.0" maxWidth="150.0" minHeight="80.0" minWidth="150.0" spacing="5.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5;">
+<VBox maxHeight="600.0" maxWidth="1000.0" minHeight="600.0" minWidth="1000.0"
+      style="-fx-background-color:-color-bg-default; -fx-background-radius: 5;" xmlns="http://javafx.com/javafx/26"
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.fee.FeeReport">
+    <HBox>
+        <VBox>
+            <HBox.margin>
+                <Insets left="10.0" top="10.0"/>
+            </HBox.margin>
+            <Label fx:id="current_date" text="06 Mar, 2026">
+                <font>
+                    <Font name="☞Gilroy-Bold" size="14.0"/>
+                </font>
+            </Label>
+            <Label text="Fee Report">
+                <font>
+                    <Font name="☞Gilroy-Bold" size="42.0"/>
+                </font>
+            </Label>
+        </VBox>
+        <HBox alignment="CENTER_RIGHT" spacing="5.0" HBox.hgrow="ALWAYS">
+            <HBox.margin>
+                <Insets right="5.0"/>
+            </HBox.margin>
             <padding>
-               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
             </padding>
-            <Label text="Fee Collected">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="15.0" />
-               </font>
-            </Label>
-            <Label fx:id="feeCollected" text="₹50,000" textFill="#3db904">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="30.0" />
-               </font>
-            </Label>
-         </VBox>
-         <VBox maxHeight="80.0" maxWidth="150.0" minHeight="80.0" minWidth="150.0" spacing="5.0" style="-fx-background-color: #fafafa; -fx-background-radius: 5; -fx-border-color: rgba(0, 0, 0, 0.2); -fx-border-radius: 5;">
+           <VBox maxHeight="80.0"
+                 maxWidth="150.0"
+                 minHeight="80.0"
+                 minWidth="150.0"
+                 spacing="5.0"
+                 style="-fx-background-color: -color-bg-default;
+             -fx-background-radius: 5px;
+             -fx-border-color: -color-border-default;
+             -fx-border-radius: 5px;
+             -fx-border-width: 1px;">
+                <padding>
+                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                </padding>
+                <Label text="Fee Collected">
+                    <font>
+                        <Font name="☞Gilroy-Bold" size="15.0"/>
+                    </font>
+                </Label>
+                <Label fx:id="feeCollected" text="₹50,000" textFill="#3db904">
+                    <font>
+                        <Font name="☞Gilroy-Bold" size="30.0"/>
+                    </font>
+                </Label>
+            </VBox>
+            <VBox maxHeight="80.0" maxWidth="150.0" minHeight="80.0" minWidth="150.0" spacing="5.0" style="-fx-background-color: -color-bg-default; -fx-background-radius: 5px;
+-fx-border-color: -color-border-default;
+-fx-border-radius: 5px;
+-fx-border-width: 1px;">
+                <padding>
+                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                </padding>
+                <Label text="Fee Left">
+                    <font>
+                        <Font name="☞Gilroy-Bold" size="15.0"/>
+                    </font>
+                </Label>
+                <Label fx:id="feeLeft" text="₹20,000" textFill="#ff0404">
+                    <font>
+                        <Font name="☞Gilroy-Bold" size="30.0"/>
+                    </font>
+                </Label>
+            </VBox>
+        </HBox>
+    </HBox>
+    <VBox alignment="TOP_CENTER" stylesheets="@../css/list_view_style.css">
+        <padding>
+            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+        </padding>
+        <HBox id="search1" alignment="CENTER" maxWidth="600.0" minWidth="600.0" spacing="5.0"
+              stylesheets="@../css/tile_style.css">
             <padding>
-               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                <Insets bottom="4.0" left="4.0" right="4.0" top="4.0"/>
             </padding>
-            <Label text="Fee Left">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="15.0" />
-               </font>
-            </Label>
-            <Label fx:id="feeLeft" text="₹20,000" textFill="#ff0404">
-               <font>
-                  <Font name="☞Gilroy-Bold" size="30.0" />
-               </font>
-            </Label>
-         </VBox>
-      </HBox>
-   </HBox>
-   <VBox alignment="TOP_CENTER" stylesheets="@../css/list_view_style.css">
-      <padding>
-         <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-      </padding>
-      <HBox id="search1" alignment="CENTER" maxWidth="600.0" minWidth="600.0" spacing="5.0" stylesheets="@../css/tile_style.css">
-         <padding>
-            <Insets bottom="4.0" left="4.0" right="4.0" top="4.0" />
-         </padding>
-         <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-            <HBox.margin>
-               <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-            </HBox.margin>
-            <Image url="@../icons/search.png" />
-         </ImageView>
-         <TextField fx:id="filterText" maxWidth="1.7976931348623157E308" minWidth="150.0" promptText="ED No. or Name" style="-fx-background-color: transparent;" HBox.hgrow="ALWAYS">
-            <HBox.margin>
-               <Insets left="5.0" right="5.0" />
-            </HBox.margin>
-         </TextField>
-         <MenuButton fx:id="filterMenu" maxHeight="1.7976931348623157E308" mnemonicParsing="false" text="ED No.">
-            <items>
-               <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuFilter" text="Name" />
-               <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuFilter" selected="true" text="ED No." />
-            </items>
-         </MenuButton>
-      </HBox>
-   </VBox>
-   <HBox alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-background-radius: 5 5 0 0; -fx-border-radius: 5 5 0 0; -fx-border-color: rgba(0, 0, 0, 0.2);">
-      <children>
-         <SegmentedControl fx:id="segmentControl">
-            <HBox.margin>
-               <Insets bottom="20.0" left="5.0" right="5.0" top="5.0" />
-            </HBox.margin>
-         </SegmentedControl>
-         <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
-            <children>
-               <Label fx:id="total_num" text="Total : ">
-                  <HBox.margin>
-                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                  </HBox.margin>
-               </Label>
-               <MenuButton fx:id="monthList" maxHeight="1.7976931348623157E308" mnemonicParsing="false" text="Months">
-                  <HBox.margin>
-                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                  </HBox.margin>
-                  <items>
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Jan" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Feb" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Mar" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Apr" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="May" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Jun" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Jul" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Aug" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Sep" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Oct" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Nov" />
-                     <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Dec" />
-                  </items>
-               </MenuButton>
-               <Button contentDisplay="GRAPHIC_ONLY" maxHeight="1.7976931348623157E308" mnemonicParsing="false" onAction="#printNode" text="Button">
-                  <HBox.margin>
-                     <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-                  </HBox.margin>
-                  <graphic>
-                     <FontIcon iconLiteral="mdi2p-printer" />
-                  </graphic>
-               </Button>
-            </children>
-         </HBox>
-      </children>
-   </HBox>
-   <StackPane VBox.vgrow="ALWAYS">
-      <children>
-         <TableView fx:id="feePaidData" editable="true" stylesheets="@../css/time_table.css" StackPane.alignment="CENTER">
-            <columns>
-               <TableColumn fx:id="s_no" prefWidth="75.0" text="S No." />
-               <TableColumn fx:id="payID" text="Pay Id" />
-               <TableColumn fx:id="ed_no" text="ED No." />
-               <TableColumn fx:id="name" text="Name" />
-               <TableColumn fx:id="grade" prefWidth="75.0" text="Class" visible="false" />
-               <TableColumn fx:id="amount" text="Amount" />
-               <TableColumn fx:id="dueAmount" text="Due Amount" />
-               <TableColumn fx:id="payDate" text="Pay Date" />
-               <TableColumn fx:id="dueData" text="Due Date" />
-               <TableColumn fx:id="mode" text="Mode" />
-               <TableColumn fx:id="referenceNo" text="Reference No" />
-               <TableColumn fx:id="sendNotification" text="Send Notification" visible="false" />
-               <TableColumn fx:id="phone_no" prefWidth="75.0" text="Phone No" />
-            </columns>
-            <columnResizePolicy>
-               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
-            </columnResizePolicy>
-         </TableView>
-      </children>
-   </StackPane>
-   <padding>
-      <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
-   </padding>
+            <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                <HBox.margin>
+                    <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                </HBox.margin>
+                <Image url="@../icons/search.png"/>
+            </ImageView>
+            <TextField fx:id="filterText" maxWidth="1.7976931348623157E308" minWidth="150.0" promptText="ED No. or Name"
+                       style="-fx-background-color: transparent;" HBox.hgrow="ALWAYS">
+                <HBox.margin>
+                    <Insets left="5.0" right="5.0"/>
+                </HBox.margin>
+            </TextField>
+            <MenuButton fx:id="filterMenu" maxHeight="1.7976931348623157E308" mnemonicParsing="false" text="ED No.">
+                <items>
+                    <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuFilter" text="Name"/>
+                    <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuFilter" selected="true"
+                                   text="ED No."/>
+                </items>
+            </MenuButton>
+        </HBox>
+    </VBox>
+    <HBox alignment="CENTER_LEFT"
+          style="-fx-background-color: -color-bg-default;
+-fx-background-radius: 5px 5px 0 0;
+-fx-border-radius: 5px 5px 0 0;
+-fx-border-color: -color-border-default;
+-fx-border-width: 1px;">
+        <children>
+            <SegmentedControl fx:id="segmentControl">
+                <HBox.margin>
+                    <Insets bottom="20.0" left="5.0" right="5.0" top="5.0"/>
+                </HBox.margin>
+            </SegmentedControl>
+            <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                <children>
+                    <Label fx:id="total_num" text="Total : ">
+                        <HBox.margin>
+                            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                        </HBox.margin>
+                    </Label>
+                    <MenuButton fx:id="monthList" maxHeight="1.7976931348623157E308" mnemonicParsing="false"
+                                text="Months">
+                        <HBox.margin>
+                            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                        </HBox.margin>
+                        <items>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Jan"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Feb"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Mar"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Apr"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="May"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Jun"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Jul"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Aug"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Sep"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Oct"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Nov"/>
+                            <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenuMonth" text="Dec"/>
+                        </items>
+                    </MenuButton>
+                    <Button contentDisplay="GRAPHIC_ONLY" maxHeight="1.7976931348623157E308" mnemonicParsing="false"
+                            onAction="#printNode" text="Button">
+                        <HBox.margin>
+                            <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                        </HBox.margin>
+                        <graphic>
+                            <FontIcon iconLiteral="mdi2p-printer"/>
+                        </graphic>
+                    </Button>
+                </children>
+            </HBox>
+        </children>
+    </HBox>
+    <StackPane VBox.vgrow="ALWAYS">
+        <children>
+            <TableView fx:id="feePaidData" editable="true" stylesheets="@../css/time_table.css"
+                       StackPane.alignment="CENTER">
+                <columns>
+                    <TableColumn fx:id="s_no" prefWidth="75.0" text="S No."/>
+                    <TableColumn fx:id="payID" text="Pay Id"/>
+                    <TableColumn fx:id="ed_no" text="ED No."/>
+                    <TableColumn fx:id="name" text="Name"/>
+                    <TableColumn fx:id="grade" prefWidth="75.0" text="Class" visible="false"/>
+                    <TableColumn fx:id="amount" text="Amount"/>
+                    <TableColumn fx:id="dueAmount" text="Due Amount"/>
+                    <TableColumn fx:id="payDate" text="Pay Date"/>
+                    <TableColumn fx:id="dueData" text="Due Date"/>
+                    <TableColumn fx:id="mode" text="Mode"/>
+                    <TableColumn fx:id="referenceNo" text="Reference No"/>
+                    <TableColumn fx:id="sendNotification" text="Send Notification" visible="false"/>
+                    <TableColumn fx:id="phone_no" prefWidth="75.0" text="Phone No"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+        </children>
+    </StackPane>
+    <padding>
+        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+    </padding>
 </VBox>

@@ -7,10 +7,9 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <VBox spacing="10.0" stylesheets="@../../css/leaderboard/main_style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.graded_classes.graded_attendance.controller.leaderboard.PointsTable">
    <children>
@@ -24,11 +23,7 @@
                   <CheckMenuItem mnemonicParsing="false" onAction="#onFilterMenu" text="ED No." />
               </items>
                <graphic>
-                  <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                     <image>
-                        <Image url="@../../icons/leaderboard/filter_icon.png" />
-                     </image>
-                  </ImageView>
+                  <FontIcon style="-fx-icon-code: mdal-filter_alt; -fx-icon-size: 24;" />
                </graphic>
             </MenuButton>
          </children>
@@ -51,24 +46,9 @@
          <children>
             <HBox spacing="10.0" HBox.hgrow="ALWAYS">
                <children>
-                  <Button mnemonicParsing="false" onAction="#changeDuration" text="Animation duration">
-                     <graphic>
-                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/leaderboard/timer.png" />
-                           </image>
-                        </ImageView>
-                     </graphic>
-                  </Button>
-                  <Button mnemonicParsing="false" onAction="#showLeaderBoard" text="Show Leaderboard">
-                     <graphic>
-                        <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
-                           <image>
-                              <Image url="@../../icons/teaching_progress_normal.png" />
-                           </image>
-                        </ImageView>
-                     </graphic>
-                  </Button>
+                  <Button mnemonicParsing="false" onAction="#changeDuration" text="Edit animation duration" />
+                  <Button mnemonicParsing="false" onAction="#showLeaderBoard" text="Show Leaderboard" />
+                  <Button mnemonicParsing="false" onAction="#showEditSeating" text="Edit Seating Plan" />
                </children>
             </HBox>
             <Button mnemonicParsing="false" onAction="#onClose" text="Cancel" />

@@ -20,14 +20,14 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 
 
-
 public class Timer implements Initializable {
     @FXML
     private ListView<HBox> listView;
     ArrayList<HBox> list = new ArrayList<>();
     Stage stage;
-LeaderboardLoader lb_loader;
-    public Timer(Stage stage,LeaderboardLoader lb_loader) {
+    LeaderboardLoader lb_loader;
+
+    public Timer(Stage stage, LeaderboardLoader lb_loader) {
         this.stage = stage;
         this.lb_loader = lb_loader;
     }
@@ -50,15 +50,15 @@ LeaderboardLoader lb_loader;
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         IO.println(lb_loader.preview);
+        System.out.println(lb_loader.defaultAnimationDuration);
         for (String t : lb_loader.preview) {
             /*  double value = (i == 0) ? defaultAnimationDuration.get(t).getLayoutDuration() :
                     (defaultAnimationDuration.get(preview.get(i)).getLayoutDuration() - defaultAnimationDuration.get(preview.get(i - 1)).getLayoutDuration());*/
-           // var layout = new FXMLLoader(LeaderboardResourcesLoader.loadURL("fxml/leaderboard/layout_animator_timer.fxml"));
+            // var layout = new FXMLLoader(LeaderboardResourcesLoader.loadURL("fxml/leaderboard/layout_animator_timer.fxml"));
 
-           // layout.setControllerFactory(_ -> new LayoutAnimatorTimer(t, lb_loader.defaultAnimationDuration.get(t).layoutDuration, lb_loader.defaultAnimationDuration.get(t).getFadeTime()));
+            // layout.setControllerFactory(_ -> new LayoutAnimatorTimer(t, lb_loader.defaultAnimationDuration.get(t).layoutDuration, lb_loader.defaultAnimationDuration.get(t).getFadeTime()));
             list.add((HBox) lb_loader.mainController.gradedFxmlLoader.createView(R.animationTimer,
-                    new LayoutAnimatorTimer(t, lb_loader.defaultAnimationDuration.get(t).layoutDuration,
-                            lb_loader.defaultAnimationDuration.get(t).getFadeTime())));
+                    new LayoutAnimatorTimer(t, lb_loader)));
 
         }
         listView.setItems(FXCollections.observableList(list));

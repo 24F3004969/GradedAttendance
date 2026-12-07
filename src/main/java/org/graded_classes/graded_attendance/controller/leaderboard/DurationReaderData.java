@@ -47,7 +47,7 @@ public class DurationReaderData {
             AnimationDuration lastDuration = leaderboardLoader.defaultAnimationDuration.isEmpty()
                     ? new AnimationDuration(0.0, 0.0)
                     : leaderboardLoader.defaultAnimationDuration.lastEntry().getValue();
-
+            System.out.println(leaderboardLoader.preview);
             for (String key : leaderboardLoader.preview) {
                 AnimationDuration duration = leaderboardLoader.defaultAnimationDuration.getOrDefault(key, lastDuration);
                 pstmt.setString(1, key);

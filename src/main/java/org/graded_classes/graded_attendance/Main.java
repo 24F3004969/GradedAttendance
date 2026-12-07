@@ -1,9 +1,12 @@
 package org.graded_classes.graded_attendance;
 
+import atlantafx.base.theme.NordDark;
 import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
+import com.dlsc.atlantafx.themes.ArmyDark;
 import com.dlsc.atlantafx.themes.WinterDark;
 import com.dlsc.atlantafx.themes.WinterLight;
+import com.dlsc.atlantafx.themes.Yacht;
 import com.dlsc.gemsfx.util.GemsFXAtlantaFX;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -34,7 +37,7 @@ public class Main extends Application {
         Parent root = fxmlLoader.load();
         var scene = new Scene(root);
         stage.setTitle("GradeEd Management");
-        Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
+        Application.setUserAgentStylesheet(new PrimerDark().getUserAgentStylesheet());
         GemsFXAtlantaFX.applyTo(root);
         stage.setScene(scene);
         stage.getIcons().add(new Image(GradedResourceLoader.load("icons/app_icon.png")));

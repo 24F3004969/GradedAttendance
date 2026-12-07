@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.graded_classes.graded_attendance.controller.home.SeatingPlanEditController"
+            stylesheets="@../../css/leaderboard/seating-editor.css"
+            styleClass="timetable-editor">
+
+    <top>
+        <VBox spacing="16" styleClass="page-header">
+            <padding>
+                <Insets top="22" right="24" bottom="18" left="24"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <VBox spacing="3">
+                    <Label text="Weekly Timetable Editor" styleClass="page-title"/>
+                    <Label text="Add, update, and remove daily class slots." styleClass="page-subtitle"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label text="Day" styleClass="field-label"/>
+                <ComboBox fx:id="dayComboBox" prefWidth="160" styleClass="day-selector"/>
+                <Button text="Refresh" onAction="#loadTimetable" styleClass="secondary-button"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="16">
+            <padding>
+                <Insets top="18" right="24" bottom="24" left="24"/>
+            </padding>
+
+            <VBox spacing="12" styleClass="editor-card">
+                <Label text="Timetable entry" styleClass="section-title"/>
+
+                <GridPane hgap="12" vgap="8">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="16"/>
+                        <ColumnConstraints percentWidth="16"/>
+                        <ColumnConstraints percentWidth="21"/>
+                        <ColumnConstraints percentWidth="21"/>
+                        <ColumnConstraints percentWidth="26"/>
+                    </columnConstraints>
+
+                    <Label text="Time" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label text="Room number" styleClass="field-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <Label text="Subject" styleClass="field-label" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                    <Label text="Class" styleClass="field-label" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                    <Label text="Teacher" styleClass="field-label" GridPane.columnIndex="4" GridPane.rowIndex="0"/>
+
+                    <TextField fx:id="timeField" promptText="4:00 PM" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <TextField fx:id="roomField" promptText="Room 1" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <TextField fx:id="subjectField" promptText="Mathematics" GridPane.columnIndex="2"
+                               GridPane.rowIndex="1"/>
+                    <TextField fx:id="classField" promptText="Class 8 CBSE" GridPane.columnIndex="3"
+                               GridPane.rowIndex="1"/>
+                    <TextField fx:id="teacherField" promptText="Teacher name" GridPane.columnIndex="4"
+                               GridPane.rowIndex="1"/>
+                </GridPane>
+
+                <HBox alignment="CENTER_RIGHT" spacing="10">
+                    <Button text="Clear" onAction="#clearForm" styleClass="secondary-button"/>
+                    <Button fx:id="deleteButton" text="Delete" onAction="#deleteEntry" styleClass="danger-button"/>
+                    <Button fx:id="saveButton" text="Add entry" onAction="#saveEntry" defaultButton="true"
+                            styleClass="primary-button"/>
+                </HBox>
+            </VBox>
+
+            <VBox spacing="10" VBox.vgrow="ALWAYS" styleClass="table-card">
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Daily schedule" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="statusLabel" text="Select a day to load its timetable." styleClass="status-label"/>
+                </HBox>
+
+                <TableView fx:id="timetableTable" VBox.vgrow="ALWAYS"
+                           >
+                    <columns>
+                        <TableColumn fx:id="serialColumn" text="#" minWidth="45" maxWidth="55" sortable="false"/>
+                        <TableColumn fx:id="timeColumn" text="Time" minWidth="110"/>
+                        <TableColumn fx:id="roomColumn" text="Room" minWidth="100"/>
+                        <TableColumn fx:id="subjectColumn" text="Subject" minWidth="150"/>
+                        <TableColumn fx:id="classColumn" text="Class" minWidth="150"/>
+                        <TableColumn fx:id="teacherColumn" text="Teacher" minWidth="170"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,22 @@
+.latex-view {
+    -fx-font-size: 26px;
+    -fx-text-fill: -color-fg-default;
+}
+
+
+
+.latex-container {
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 8px;
+
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+
+    -fx-padding: 12px;
+}
+
+.latex-container:hover {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-accent-emphasis;
+}

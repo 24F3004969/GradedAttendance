@@ -30,7 +30,7 @@ public class GradedDataLoader {
         databaseLoader = new DatabaseLoader("Graded_" + today.getYear());
         try {
             databaseLoader.getStatement().execute("PRAGMA foreign_keys = ON;");
-            databaseLoader.getStatement().executeUpdate(new SqlFileReader("data/GradedData.sql").getQuery());
+            databaseLoader.getStatement().executeUpdate(new SqlFileReader("data/student_data.sql").getQuery());
             databaseLoader.getStatement().executeUpdate(new SqlFileReader("data/AbandonedEd.sql").getQuery());
             databaseLoader.getStatement().executeUpdate(new SqlFileReader("data/attendance_stu.sql").getQuery());
             databaseLoader.getStatement().executeUpdate(new SqlFileReader("data/LessonPlanner.sql").getQuery());

@@ -1,0 +1,238 @@
+/* Main leaderboard card */
+
+.leader-card {
+    -fx-background-color: #1d1d37;
+    -fx-border-color: #30304f;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.leader-card:hover {
+    -fx-background-color: #242442;
+    -fx-border-color: #3b91ff;
+
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(24, 119, 242, 0.25),
+            14,
+            0.15,
+            0,
+            3
+    );
+
+    -fx-translate-y: -1px;
+}
+
+/* Rank circle */
+
+.rank-container {
+    -fx-background-color: #292946;
+    -fx-border-color: #484866;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+}
+
+.rank-number {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 17px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #ffffff;
+}
+
+/* Student avatar */
+
+.student-avatar {
+    -fx-background-color: #202f53;
+    -fx-border-color: #3998ff;
+    -fx-border-width: 1.5px;
+    -fx-background-radius: 50%;
+    -fx-border-radius: 50%;
+}
+
+.avatar-initials {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #55aaff;
+}
+
+/* Student information */
+
+.student-name {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #f8fafc;
+}
+
+.class-badge {
+    -fx-padding: 3px 8px;
+    -fx-background-color: #292946;
+    -fx-background-radius: 8px;
+
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 10px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #d7dbea;
+}
+
+.student-detail {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 11px;
+    -fx-text-fill: #aeb8cc;
+}
+
+.detail-separator {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6f7890;
+}
+
+/* Progress bar */
+
+.score-progress {
+    -fx-accent: #147ff3;
+}
+
+.score-progress > .track {
+    -fx-background-color: #30304d;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.score-progress > .bar {
+    -fx-background-color: #147ff3;
+    -fx-background-radius: 8px;
+    -fx-background-insets: 0;
+    -fx-padding: 3px;
+}
+
+/* Points and percentage */
+
+.point-value {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 22px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #f8fafc;
+}
+
+.point-unit {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 9px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #8d98ad;
+}
+
+.percentage-label {
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #bec7d8;
+}
+
+.level-badge {
+    -fx-padding: 4px 9px;
+    -fx-background-color: #173c66;
+    -fx-background-radius: 8px;
+
+    -fx-font-family: "Inter", "Segoe UI", sans-serif;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #54b7ff;
+}
+
+/* Performance: high */
+
+.performance-high .score-progress > .bar {
+    -fx-background-color: #147ff3;
+}
+
+.performance-high .level-badge {
+    -fx-background-color: #173c66;
+    -fx-text-fill: #54b7ff;
+}
+
+/* Performance: medium */
+
+.performance-medium .score-progress > .bar {
+    -fx-background-color: #f0ad28;
+}
+
+.performance-medium .level-badge {
+    -fx-background-color: #514021;
+    -fx-text-fill: #ffd166;
+}
+
+/* Performance: low */
+
+.performance-low .score-progress > .bar {
+    -fx-background-color: #ee4d62;
+}
+
+.performance-low .level-badge {
+    -fx-background-color: #512b3a;
+    -fx-text-fill: #ff8291;
+}
+
+/* First-place row */
+
+.leader-card.first-rank {
+    -fx-background-color: #242238;
+    -fx-border-color: #ffd91a;
+    -fx-border-width: 1.5px;
+}
+
+.first-rank .rank-container {
+    -fx-background-color: #ffd91a;
+    -fx-border-color: #fff078;
+}
+
+.first-rank .rank-number {
+    -fx-text-fill: #17172a;
+}
+
+.first-rank .student-avatar {
+    -fx-background-color: #4a4121;
+    -fx-border-color: #ffd91a;
+}
+
+.first-rank .avatar-initials {
+    -fx-text-fill: #ffe55c;
+}
+
+/* Second-place row */
+
+.leader-card.second-rank {
+    -fx-background-color: #1e273e;
+    -fx-border-color: #00dfea;
+    -fx-border-width: 1.5px;
+}
+
+.second-rank .rank-container {
+    -fx-background-color: #00dfea;
+    -fx-border-color: #70f8ff;
+}
+
+.second-rank .rank-number {
+    -fx-text-fill: #101022;
+}
+
+/* Third-place row */
+
+.leader-card.third-rank {
+    -fx-background-color: #292037;
+    -fx-border-color: #ff6045;
+    -fx-border-width: 1.5px;
+}
+
+.third-rank .rank-container {
+    -fx-background-color: #ff6045;
+    -fx-border-color: #ff9a88;
+}
+
+.third-rank .rank-number {
+    -fx-text-fill: #ffffff;
+}
