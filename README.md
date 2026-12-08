@@ -1,3 +1,6 @@
+<img width="1908" height="1068" alt="Screenshot 2026-12-08 131938" src="https://github.com/user-attachments/assets/2d07bec7-c6f9-47f3-8cf2-6fa6e2f64e26" />
+<img width="1917" height="1078" alt="Screenshot 2026-12-08 131930" src="https://github.com/user-attachments/assets/62ad9598-6a3b-4bbe-af82-37bd37b88206" />
+<img width="1917" height="1078" alt="Screenshot 2026-12-08 131951" src="https://github.com/user-attachments/assets/138b2b4c-279e-4656-b833-b54e7e06e5ed" />
 # GradedAttendance
 
 ![2026-01-17 21-27-46 (2) (2) (2)](https://github.com/user-attachments/assets/53b2f026-9038-42bc-99de-fe838175d0fb)
