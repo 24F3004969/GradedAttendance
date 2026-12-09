@@ -17,12 +17,11 @@ import java.util.stream.Stream;
 
 public class LeaderboardLoader {
 
-
+    public LayoutAnimator layoutAnimator;
     public ArrayList<String> preview = new ArrayList<>();
     public LinkedHashMap<String, AnimationDuration> defaultAnimationDuration = new LinkedHashMap<>();
     public MainController mainController;
     public DurationReaderData duration;
-
     public LeaderboardLoader(MainController mainController) {
         this.mainController = mainController;
     }
@@ -33,17 +32,17 @@ public class LeaderboardLoader {
         panes.add(leader1);
         panes.add(leader2);
         preview.add("Leaderboard");
-        preview.add("Leaderboard2");
+        preview.add("Seating Plan");
         for (var a : list) {
             panes.add(new ImageSliderShow(a).getSliderPane());
             preview.add(a.substring(a.lastIndexOf('\\') + 1, a.lastIndexOf('.')));
         }
+
         duration = new DurationReaderData(mainController, this);
         duration.init();
-        System.out.println("File things are done");
         StackPane root = new StackPane();
         Scene scene = new Scene(root);
-        LayoutAnimator layoutAnimator = new LayoutAnimator(root, this, panes.toArray(new StackPane[0]));
+        layoutAnimator = new LayoutAnimator(root, this, panes.toArray(new StackPane[0]));
         layoutAnimator.animate();
         return scene;
     }

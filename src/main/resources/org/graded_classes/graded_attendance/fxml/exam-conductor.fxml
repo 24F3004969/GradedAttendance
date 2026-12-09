@@ -116,7 +116,6 @@
         </TableView>
     </children>
    <stylesheets>
-      <URL value="@../css/atlantafx.css" />
-      <URL value="@../css/exam.css" />
+       <URL value="@../css/exam.css" />
    </stylesheets>
 </VBox>

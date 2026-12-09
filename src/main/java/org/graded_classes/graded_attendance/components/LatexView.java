@@ -84,7 +84,25 @@ public class LatexView extends Canvas {
     static {
         loadJLatexMathFonts();
     }
+    /**
+     * Immediately parses and renders the current formula.
+     *
+     * <p>This method must be called on the JavaFX Application Thread.</p>
+     */
+    public final void renderNow() {
+        if (!Platform.isFxApplicationThread()) {
+            throw new IllegalStateException(
+                    "LatexView.renderNow() must be called on the JavaFX Application Thread."
+            );
+        }
 
+        /*
+         * Cancel the logical pending state. A previously queued render may still
+         * execute, but it will simply render the same current property values.
+         */
+        renderPending = false;
+        updateFormula();
+    }
     private StyleableObjectProperty<Paint> textFill;
     private StringProperty formula;
     private StyleableFloatProperty size;

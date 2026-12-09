@@ -120,6 +120,7 @@ public final class ExamPdfGenerator {
 
     private static List<BufferedImage> renderWrapped(String value, float size, float maxWidth) {
         String source = normalize(value);
+
         BufferedImage whole = renderLatex(asLatex(source), size);
         if (naturalW(whole) <= maxWidth) return List.of(whole);
         String plain = extractTextCommand(source);
@@ -156,6 +157,7 @@ public final class ExamPdfGenerator {
 
     private static List<BufferedImage> wrapTokens(List<String> tokens, float size,
                                                   float maxWidth, BufferedImage fallback) {
+
         List<BufferedImage> lines = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         for (String token : tokens) {
@@ -173,6 +175,7 @@ public final class ExamPdfGenerator {
             }
         }
         if (!current.isEmpty()) lines.add(renderLatex(current.toString(), size));
+        System.out.println(lines);
         return lines.isEmpty() ? List.of(fallback) : lines;
     }
 
@@ -225,6 +228,7 @@ public final class ExamPdfGenerator {
         view.setSize((float) (logicalSize * RENDER_QUALITY));
         view.setFormula(latex == null || latex.isBlank() ? "\\text{}" : "\\text{%s}".formatted(latex.replace("$$", "$")));
         view.applyCss();
+        view.renderNow();
         int w = Math.max(1, (int) Math.ceil(view.getWidth()));
         int h = Math.max(1, (int) Math.ceil(view.getHeight()));
         SnapshotParameters params = new SnapshotParameters();

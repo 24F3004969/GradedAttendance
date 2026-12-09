@@ -49,6 +49,7 @@
                   <Button mnemonicParsing="false" onAction="#changeDuration" text="Edit animation duration" />
                   <Button mnemonicParsing="false" onAction="#showLeaderBoard" text="Show Leaderboard" />
                   <Button mnemonicParsing="false" onAction="#showEditSeating" text="Edit Seating Plan" />
+                  <Button mnemonicParsing="false" onAction="#changeOrder" text="Change Order" />
                </children>
             </HBox>
             <Button mnemonicParsing="false" onAction="#onClose" text="Cancel" />

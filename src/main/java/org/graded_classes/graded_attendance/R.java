@@ -65,7 +65,8 @@ public enum R {
     syllabus_anyliser("fxml/syllabus_analysis.fxml"),
     student_performance_analysis("fxml/student-performance-analysis.fxml"),
     setting("fxml/settings-view.fxml"),
-    edit_seatingPlan("fxml/leaderboard/seating-plan-editor.fxml");
+    edit_seatingPlan("fxml/leaderboard/seating-plan-editor.fxml"),
+    change_animation_position("fxml/leaderboard/animation_position_changer.fxml");
     private final String path;
 
     R(String path) {

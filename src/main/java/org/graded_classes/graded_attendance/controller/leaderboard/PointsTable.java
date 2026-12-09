@@ -220,4 +220,10 @@ public class PointsTable implements Initializable {
                 new SeatingPlanEditController(mainController.gradedDataLoader.databaseLoader.getConnection())), 1100, 720));
         edit.show();
     }
+    @FXML
+    void changeOrder(ActionEvent event) {
+           mainController.modalPane.show(mainController.gradedFxmlLoader.createView(R.change_animation_position,
+                   new AnimationPositionChanger(lb_loader.preview,lb_loader.layoutAnimator)));
+    }
+
 }
